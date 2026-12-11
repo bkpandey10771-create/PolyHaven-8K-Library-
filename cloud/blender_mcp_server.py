@@ -28,6 +28,22 @@ TIMEOUT = int(os.environ.get("BLENDER_TOOL_TIMEOUT", "900"))
 BLEND_FILE = WORKSPACE / "current.blend"
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 
+
+def _workspace_path(relative_path: str) -> Path:
+    """Resolve a user-supplied path without allowing workspace traversal."""
+    candidate = Path(relative_path)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        raise ValueError("Use a workspace-relative path without '..'.")
+    resolved = (WORKSPACE / candidate).resolve()
+    if resolved != WORKSPACE and WORKSPACE not in resolved.parents:
+        raise ValueError("Path escapes the Blender workspace.")
+    return resolved
+
+
+def _tool_callable(tool: Any) -> Any:
+    """MCP SDK versions may expose decorated tools as FunctionTool wrappers."""
+    return getattr(tool, "fn", tool)
+
 if len(TOKEN) < 32:
     raise RuntimeError("Set BLENDER_MCP_TOKEN to a random secret of at least 32 characters.")
 
@@ -211,6 +227,45 @@ def list_blender_workspace() -> dict[str, Any]:
             items.append({"path":str(p.relative_to(WORKSPACE)),"size_bytes":p.stat().st_size})
     return {"workspace":str(WORKSPACE),"files":items}
 
+
+@mcp.tool()
+def write_workspace_file(path: str, content_base64: str, append: bool = False) -> dict[str, Any]:
+    """Upload a file chunk into the cloud workspace using base64. Use append=true for later chunks."""
+    import base64
+    try:
+        target = _workspace_path(path)
+        raw = base64.b64decode(content_base64, validate=True)
+        if len(raw) > 4 * 1024 * 1024:
+            return {"ok": False, "error": "Each upload chunk is limited to 4 MiB."}
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("ab" if append else "wb") as stream:
+            stream.write(raw)
+        return {"ok": True, "path": str(target.relative_to(WORKSPACE)), "bytes_written": len(raw),
+                "total_bytes": target.stat().st_size}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+@mcp.tool()
+def read_workspace_file_chunk(path: str, offset: int = 0, length: int = 2 * 1024 * 1024) -> dict[str, Any]:
+    """Download a workspace file in base64 chunks (maximum 2 MiB per call)."""
+    import base64
+    try:
+        target = _workspace_path(path)
+        if not target.is_file():
+            return {"ok": False, "error": "File not found."}
+        if offset < 0 or not 1 <= length <= 2 * 1024 * 1024:
+            return {"ok": False, "error": "offset must be >= 0 and length must be 1..2 MiB."}
+        with target.open("rb") as stream:
+            stream.seek(offset)
+            data = stream.read(length)
+        return {"ok": True, "path": str(target.relative_to(WORKSPACE)), "offset": offset,
+                "bytes_read": len(data), "total_bytes": target.stat().st_size,
+                "eof": offset + len(data) >= target.stat().st_size,
+                "content_base64": base64.b64encode(data).decode("ascii")}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
 @mcp.tool()
 def get_blender_capabilities() -> dict[str, Any]:
     """Return Blender version, enabled render engines, devices and available add-ons."""
@@ -245,18 +300,19 @@ from polyhaven8k.mcp_server import (
 def polyhaven_search_assets(query: str = "", asset_type: str = "all", limit: int = 50,
                             category: str = "", tag: str = "", sort: str = "relevance"):
     """Search Poly Haven HDRIs, PBR textures and 3D models."""
-    return _ph_search(query, asset_type, limit, category, tag, sort)
+    return _tool_callable(_ph_search)(query, asset_type, limit, category, tag, sort)
 
 @mcp.tool()
 def polyhaven_inspect_asset(asset_id: str, all_variants: bool = False):
     """Inspect Poly Haven asset files, resolutions, formats and dependencies."""
-    return _ph_inspect(asset_id, all_variants)
+    return _tool_callable(_ph_inspect)(asset_id, all_variants)
 
 @mcp.tool()
 def polyhaven_download_asset(asset_id: str, output_directory: str = "/content/blender-workspace/assets",
                              all_variants: bool = False):
     """Download a Poly Haven asset and dependencies into the cloud Blender workspace."""
-    return _ph_download(asset_id, output_directory, all_variants)
+    target = _workspace_path(output_directory)
+    return _tool_callable(_ph_download)(asset_id, str(target), all_variants)
 
 @mcp.tool()
 def polyhaven_bulk_download_assets(asset_type: str = "all",
@@ -264,27 +320,28 @@ def polyhaven_bulk_download_assets(asset_type: str = "all",
                                    all_variants: bool = False, confirm_large_download: bool = False,
                                    limit: int = 0):
     """Bulk download Poly Haven assets; explicit confirmation required."""
-    return _ph_bulk_download(asset_type, output_directory, all_variants, confirm_large_download, limit)
+    target = _workspace_path(output_directory)
+    return _tool_callable(_ph_bulk_download)(asset_type, str(target), all_variants, confirm_large_download, limit)
 
 @mcp.tool()
 def polyhaven_asset_taxonomy(asset_type: str):
     """Get Poly Haven category taxonomy and attribute schema."""
-    return _ph_taxonomy(asset_type)
+    return _tool_callable(_ph_taxonomy)(asset_type)
 
 @mcp.tool()
 def polyhaven_category_counts(asset_type: str = "all"):
     """Get Poly Haven asset category counts."""
-    return _ph_categories(asset_type)
+    return _tool_callable(_ph_categories)(asset_type)
 
 @mcp.tool()
 def polyhaven_find_similar_assets(asset_id: str, limit: int = 20):
     """Find Poly Haven assets similar to a selected asset."""
-    return _ph_similar(asset_id, limit)
+    return _tool_callable(_ph_similar)(asset_id, limit)
 
 @mcp.tool()
 def validate_video_scene_plan(scene_spec: dict[str, Any]):
     """Validate a scene plan before creating or rendering it in Blender."""
-    return _ph_validate_scene(scene_spec)
+    return _tool_callable(_ph_validate_scene)(scene_spec)
 
 def main() -> None:
     app = mcp.streamable_http_app()
