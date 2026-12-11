@@ -185,15 +185,22 @@ def set_cycles_device(device):
     if device=="GPU":
         prefs=bpy.context.preferences.addons.get("cycles")
         if not prefs: raise RuntimeError("Cycles preferences unavailable; cannot enable GPU.")
-        available_types={d.type for d in prefs.preferences.devices}
+        gpu=[]
+        devices=[]
+        selected_backend=None
         for backend in ("OPTIX","CUDA","HIP","ONEAPI","METAL"):
-            if backend in available_types:
-                try: prefs.preferences.compute_device_type=backend
-                except Exception: continue
-                break
-        prefs.preferences.get_devices()
-        devices=list(prefs.preferences.devices)
-        gpu=[d for d in devices if d.type!="CPU"]
+            try:
+                prefs.preferences.compute_device_type=backend
+                prefs.preferences.get_devices()
+                devices=list(prefs.preferences.devices)
+                gpu=[d for d in devices if d.type!="CPU"]
+                if gpu:
+                    selected_backend=backend
+                    break
+            except Exception:
+                continue
+        print("Cycles compute backend:",selected_backend or "none")
+
         if not gpu: raise RuntimeError("No supported Cycles GPU device detected. Retry with --device CPU.")
         for d in devices: d.use=(d.type!="CPU")
         print("Cycles GPU devices:",", ".join(d.name for d in gpu if d.use))
