@@ -234,8 +234,9 @@ def build(spec,device):
         bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     print("RENDER_CONFIG",json.dumps({"engine":requested,"device":device,"fps":scene.render.fps,"frames":scene.frame_end-scene.frame_start+1,"resolution":[width,height],"output":output_path}))
     bpy.ops.render.render(animation=True)
-    if not os.path.isfile(output_path): raise RuntimeError("Blender finished without creating the expected video: "+output_path)
-    print("RENDER_COMPLETE",output_path,os.path.getsize(output_path))
+    rendered_file=output_path if output_path.lower().endswith(".mp4") else output_path+".mp4"
+    if not os.path.isfile(rendered_file): raise RuntimeError("Blender finished without creating the expected MP4: "+rendered_file)
+    print("RENDER_COMPLETE",rendered_file,os.path.getsize(rendered_file))
 
 if __name__=="__main__":
     path,device=cli_args()
