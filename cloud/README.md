@@ -30,3 +30,5 @@ In Claude's custom remote MCP connector, use the notebook's HTTPS MCP URL and ad
 `Authorization: Bearer YOUR_RUNTIME_TOKEN`.
 
 This is a remote server connection, not a repository upload. Uploading this repository to Claude alone cannot start or host Blender. The cloud runtime must be running and reachable.
+
+The same remote endpoint also exposes Poly Haven search/inspect/download/taxonomy tools (prefixed `polyhaven_`) and `validate_video_scene_plan`, so Claude can find/download environment maps, textures and models into the cloud workspace before importing them into Blender. Downloads are still on-demand from the official API; the repo does not contain the complete Poly Haven binary library.
