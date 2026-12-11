@@ -32,6 +32,10 @@ polyhaven catalog --output catalog/assets.json
 ```
 Start bulk downloads with dry-run or a small limit: the complete collection may require substantial storage and bandwidth.
 
+## Browser UI
+
+Run `polyhaven-browser` in an environment with Python, then open `http://127.0.0.1:8765`. The local server proxies API requests with the required descriptive User-Agent; do not open the HTML file directly as a file:// URL.
+
 ## Blender
 Install `blender_addon/polyhaven_workflow_tools.py` from Blender Preferences → Add-ons → Install from Disk. Enable “Poly Haven Workflow Tools”; open View3D → Sidebar → Poly Haven. The add-on works on files already downloaded locally; it does not run Blender in the cloud or fetch assets itself.
 
