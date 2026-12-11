@@ -26,6 +26,10 @@ The notebook is user-started and must remain running. Free Colab GPU access, quo
 
 ## Claude connection
 
+For the complete persistent-host deployment, Claude connector setup, authentication header, first test, and troubleshooting steps, see [CLAUDE_CONNECT.md](CLAUDE_CONNECT.md).
+
+
+
 In Claude's custom remote MCP connector, use the notebook's HTTPS MCP URL and add the HTTP header:
 `Authorization: Bearer YOUR_RUNTIME_TOKEN`.
 
