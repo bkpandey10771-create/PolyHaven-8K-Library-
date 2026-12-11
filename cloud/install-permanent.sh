@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+if [[ "$ROOT" != "/opt/cloud-blender" ]]; then echo "Clone the repository into /opt/cloud-blender before running this installer." >&2; exit 1; fi
 if [[ "$(uname -m)" != "x86_64" ]]; then echo "ERROR: This image downloads x86_64 Blender; host is $(uname -m)." >&2; exit 1; fi
 if [[ ! -f docker-compose.yml || ! -f cloud/Dockerfile ]]; then echo "Run from a checked-out project." >&2; exit 1; fi
 if [[ $EUID -ne 0 ]]; then echo "Run with: sudo bash cloud/install-permanent.sh" >&2; exit 1; fi
