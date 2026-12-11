@@ -1,0 +1,6 @@
+[Unit]
+Description=Back up Cloud Blender workspace
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/blender-backup
