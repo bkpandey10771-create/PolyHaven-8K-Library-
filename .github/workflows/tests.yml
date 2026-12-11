@@ -27,5 +27,10 @@ jobs:
           python -m json.tool notebooks/colab_blender_remote_mcp.ipynb > /dev/null
       - name: Check MCP server imports
         run: python -c "from polyhaven8k.mcp_server import mcp; print(mcp.name)"
+      - name: Import authenticated cloud Blender MCP server
+        env:
+          BLENDER_MCP_TOKEN: ci-only-test-token-which-is-long-enough-123456
+          BLENDER_WORKSPACE: ${{ runner.temp }}/cloud-blender-test
+        run: python -c "import cloud.blender_mcp_server as s; assert callable(getattr(s._ph_search, 'fn', s._ph_search)); print(s.mcp.name)"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
