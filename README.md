@@ -1,106 +1,71 @@
 # Poly Haven 8K Library
 
-A lightweight command-line browser and downloader for **Poly Haven HDRIs, textures, and 3D models**. It reads the live official Poly Haven API and selects 8K files when available, otherwise the highest available resolution.
+A live browser, catalog indexer, and downloader for **Poly Haven HDRIs, PBR textures, and 3D models**.
 
-> **Powered by Poly Haven.** Assets hosted by Poly Haven are CC0. This independent community tool is not affiliated with or endorsed by Poly Haven.
+> **Powered by Poly Haven.** This independent tool is not affiliated with Poly Haven. Assets are CC0; the live API requires visible attribution and a unique User-Agent.
 
-## Features
+## What it covers
 
-- Lists HDRIs, textures, and models from the live catalog.
-- Searches by asset ID or display name.
-- Inspects available files, sizes, and the chosen resolution.
-- Prefers an exact **8K** variant; if none exists, chooses the highest available resolution.
-- Downloads all files exposed under the chosen resolution (including texture maps).
-- Verifies MD5 checksums when supplied by the API.
-- Keeps large downloads outside the Git repository by default.
+- Live catalog from the official **v2 API**: HDRIs, textures, and models, including public early-access metadata.
+- Per-asset file inspection: formats, resolutions, sizes, checksums, and API-provided dependencies.
+- Default download: exact 8K where available, otherwise highest labelled resolution.
+- All-variants download: every resolution, format, and unlabelled extra exposed by the API.
+- One-asset and resumable bulk-download workflows, with a manifest and completed-asset skipping.
+- Claude MCP tools for search, inspect, one-asset download, and guarded bulk download.
 
-**Important:** Not every asset has 8K files. For models, “8K” refers to texture-map resolution where available; it does not mean mesh polygon count. Some formats may expose dependencies differently. Assets without resolution-labelled folders are downloaded as returned and reported as unlabelled.
-
-## Requirements
-
-- Python 3.10+
-- No third-party Python packages required
+**Important limits:** The Git repository/ZIP does not contain the complete original Poly Haven binary library. It connects to the official API and downloads files on demand. Staging assets are not exposed by the public API. Early-access metadata is public, but early-access file URLs require an eligible Poly Haven API key. Not every asset has 8K. For models, 8K means texture-map resolution, not mesh polygon count.
 
 ## Install
 
-```bash
-git clone https://github.com/bkpandey10771-create/PolyHaven-8K-Library-.git
-cd PolyHaven-8K-Library-
-python -m pip install -e .
-```
+    git clone https://github.com/bkpandey10771-create/PolyHaven-8K-Library-.git
+    cd PolyHaven-8K-Library-
+    python -m pip install -e .
 
-On Android, install Termux, then install Python and Git inside Termux.
+For MCP:
 
-## Quick start
+    python -m pip install -e ".[mcp]"
 
-```bash
-# List the live catalog
-polyhaven list
+## CLI
 
-# Filter by asset type
-polyhaven list --type hdris
-polyhaven list --type textures
-polyhaven list --type models
+    polyhaven list --type all
+    polyhaven list --type hdris
+    polyhaven list --type textures
+    polyhaven list --type models
+    polyhaven info ASSET_ID
+    polyhaven info ASSET_ID --all-variants
+    polyhaven download ASSET_ID
+    polyhaven download ASSET_ID --all-variants
+    polyhaven catalog --output catalog/assets.json
 
-# Search IDs and names
-polyhaven list --search concrete
+Bulk download is potentially very large:
 
-# Inspect available files and selected resolution
-polyhaven info polyhaven_asset_id
+    polyhaven bulk-download --type all --dry-run
+    polyhaven bulk-download --type textures --limit 5
+    polyhaven bulk-download --type all --all-variants
 
-# Download one asset (8K preferred, highest available fallback)
-polyhaven download polyhaven_asset_id
+The bulk command writes `polyhaven-download-manifest.json`, resumes by skipping completed assets, and records failures. Start with `--dry-run` or a small `--limit`.
 
-# Choose a destination folder
-polyhaven download polyhaven_asset_id --output ./my-downloads
+## Early access
 
-# Export live metadata to JSON
-polyhaven catalog --output catalog/assets.json
-```
+Set `POLYHAVEN_API_KEY` in the environment of the CLI/MCP server only if you have an eligible key. Never put API keys in this repository or a ZIP.
 
-Replace `polyhaven_asset_id` with an ID shown by the list command. Downloads can be very large; download individual assets rather than attempting the entire library at once.
+## Claude
 
-## Resolution selection
+See [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md). The repo includes `SKILL.md`, `CLAUDE.md`, and a local stdio MCP server. Uploading a ZIP to Claude.ai provides instructions and code to read; it does not execute the server. Claude.ai live MCP access requires a separately hosted HTTPS MCP endpoint and a supported custom connector.
 
-The downloader scans the official nested file listing for resolution folders such as `8k`, `16k`, or `4k`. It chooses `8k` when present; otherwise it chooses the highest resolution advertised for that asset. If no resolution folder is present, it downloads the available files returned by the API and reports that no resolution label was exposed.
+## Tests
 
-## Official API and attribution
+    python -m unittest discover -s tests -v
 
-- API: https://api.polyhaven.com
-- API documentation and terms: https://polyhaven.com/our-api
-- Official API source: https://github.com/Poly-Haven/Public-API
+The daily GitHub Actions workflow refreshes metadata only. It does not commit asset binaries.
 
-The API requires a descriptive, unique `User-Agent`; this tool sends `PolyHaven8KLibrary/1.0 (GitHub: bkpandey10771-create/PolyHaven-8K-Library-)`. The live API requires a clear Poly Haven credit, provided above. The asset files are CC0; the API service has separate terms. Check the official terms before deploying a public service.
+## Official API
 
-## Automation and tests
+- https://polyhaven.com/our-api
+- https://github.com/Poly-Haven/Public-API
 
-A daily GitHub Actions workflow refreshes `catalog/assets.json` with metadata only. It does **not** download or commit the large binary asset library.
-
-Run tests locally:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-
-## Claude integration
-
-This repository now includes a Claude skill and a Model Context Protocol (MCP) server.
-
-- Root skill instructions: `SKILL.md`
-- Claude Code skill: `.claude/skills/polyhaven-library/SKILL.md`
-- MCP server: `polyhaven-library` with live search, asset inspection, and explicit-request downloads.
-- Setup guide: [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md)
-
-For Claude Code, install the optional MCP dependency:
-
-```bash
-python -m pip install -e ".[mcp]"
-python -m polyhaven8k.mcp_server
-```
-
-Then configure the local MCP server as described in the setup guide. **Uploading this repository to Claude.ai alone does not execute the code or connect MCP.** Claude.ai requires a reachable remote HTTPS MCP server for live tools; this repo currently contains a local stdio server, not a hosted service.
+The API requires a descriptive unique User-Agent and clear Poly Haven credit. The asset files are CC0; API terms are separate.
 
 ## License
 
-The downloader code is MIT licensed (see [LICENSE](LICENSE)). Poly Haven asset files remain under Poly Haven's CC0 dedication; see the official site for details.
+Downloader code: MIT. Poly Haven assets: CC0 under Poly Haven's dedication.
