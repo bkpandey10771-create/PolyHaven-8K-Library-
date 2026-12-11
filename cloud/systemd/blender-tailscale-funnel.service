@@ -1,0 +1,16 @@
+[Unit]
+Description=Publish Cloud Blender MCP through the persistent Tailscale Funnel
+Requires=tailscaled.service blender-stack.service
+After=network-online.target tailscaled.service blender-stack.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/tailscale funnel --bg --yes 8000
+ExecReload=/usr/bin/tailscale funnel --bg --yes 8000
+ExecStop=/usr/bin/tailscale funnel reset
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target
