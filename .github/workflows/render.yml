@@ -1,0 +1,85 @@
+name: Blender render test and on-demand video render
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      compute:
+        description: Render hardware
+        type: choice
+        options: [cpu, gpu]
+        default: cpu
+      scene_file:
+        description: Scene JSON path in the repository
+        required: true
+        default: production/scene.template.json
+
+permissions:
+  contents: read
+
+jobs:
+  render-cpu:
+    if: github.event_name != 'workflow_dispatch' || inputs.compute == 'cpu'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Blender and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          python -m pip install '.[mcp]'
+      - name: Validate scene plan
+        run: |
+          python - <<'PY'
+          import json
+          from polyhaven8k.production import validate_scene_spec
+          p='production/scene.template.json'
+          result=validate_scene_spec(json.load(open(p)))
+          print(json.dumps(result, indent=2))
+          assert result['valid'], result['errors']
+          PY
+      - name: Render scene on CPU
+        env:
+          SCENE_FILE: ${{ inputs.scene_file || 'production/scene.template.json' }}
+        run: |
+          mkdir -p renders
+          blender --background --python blender_scripts/build_video_scene.py -- --spec "$SCENE_FILE" --device CPU
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-cpu-render
+          path: |
+            renders/
+            *.blend
+          if-no-files-found: error
+          retention-days: 3
+
+  render-gpu:
+    if: github.event_name == 'workflow_dispatch' && inputs.compute == 'gpu'
+    runs-on: [self-hosted, linux, blender, gpu]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Blender and GPU
+        run: |
+          blender --version
+          nvidia-smi || true
+      - name: Render scene on GPU
+        env:
+          SCENE_FILE: ${{ inputs.scene_file }}
+        run: |
+          mkdir -p renders
+          blender --background --python blender_scripts/build_video_scene.py -- --spec "$SCENE_FILE" --device GPU
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-gpu-render
+          path: |
+            renders/
+            *.blend
+          if-no-files-found: error
+          retention-days: 3
