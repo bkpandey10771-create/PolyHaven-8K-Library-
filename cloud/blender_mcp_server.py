@@ -380,9 +380,22 @@ def validate_video_scene_plan(scene_spec: dict[str, Any]):
     """Validate a scene plan before creating or rendering it in Blender."""
     return _tool_callable(_ph_validate_scene)(scene_spec)
 
+async def _health_endpoint(request: Request):
+    """Unauthenticated liveness probe for Docker/Caddy; exposes no secrets."""
+    blender_ok = Path(BLENDER).is_file() if os.path.sep in BLENDER else __import__("shutil").which(BLENDER) is not None
+    workspace_ok = WORKSPACE.exists() and os.access(WORKSPACE, os.W_OK)
+    status = 200 if blender_ok and workspace_ok else 503
+    return JSONResponse({
+        "status": "ok" if status == 200 else "degraded",
+        "blender_executable_available": blender_ok,
+        "workspace_writable": workspace_ok,
+    }, status_code=status)
+
+
 def main() -> None:
     app = mcp.streamable_http_app()
     app.add_middleware(TokenMiddleware)
+    app.add_route("/health", _health_endpoint, methods=["GET"])
     import uvicorn
     uvicorn.run(app, host=HOST, port=PORT, log_level="info")
 
