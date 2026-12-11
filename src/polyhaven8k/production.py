@@ -38,6 +38,13 @@ def validate_scene_spec(spec:dict[str,Any])->dict[str,Any]:
             else:
                 for name,path in material["textures"].items():
                     if name not in {"basecolor","roughness","metallic","normal"} or not isinstance(path,str): errors.append(f"objects[{i}].material.textures contains an unsupported map.")
+        rig=obj.get("rig",{})
+        if not isinstance(rig,dict): errors.append(f"objects[{i}].rig must be an object.")
+        elif "pose_keys" in rig and not isinstance(rig["pose_keys"],list): errors.append(f"objects[{i}].rig.pose_keys must be a list.")
+        face=obj.get("face",{})
+        if not isinstance(face,dict): errors.append(f"objects[{i}].face must be an object.")
+        elif "visemes" in face and not isinstance(face["visemes"],list): errors.append(f"objects[{i}].face.visemes must be a list.")
+        elif "rhubarb_json" in face and not isinstance(face["rhubarb_json"],str): errors.append(f"objects[{i}].face.rhubarb_json must be a local JSON file path.")
         animation=obj.get("animation",[])
         if not isinstance(animation,list): errors.append(f"objects[{i}].animation must be a list.")
         else:
