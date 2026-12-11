@@ -19,3 +19,4 @@ This repository provides Poly Haven asset discovery/download tools and a Blender
 - This exposes the installed Blender build's features, not a promise that every add-on, simulation backend, or GPU feature is available. Check capabilities before relying on them.
 - Save and export .blend/renders before the Colab session ends. The user must start the cloud notebook and configure the authenticated remote MCP connector once; a GitHub repo alone cannot host Blender.
 - Never expose or commit the remote bearer token. Free GPU access and runtime duration are not guaranteed.
+- The cloud remote MCP endpoint also provides `polyhaven_*` tools; use them to search/inspect/download official assets into the cloud workspace before using Blender.
