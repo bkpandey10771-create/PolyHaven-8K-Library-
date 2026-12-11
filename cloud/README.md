@@ -36,3 +36,8 @@ The same remote endpoint also exposes Poly Haven search/inspect/download/taxonom
 The Colab runtime downloads the official Blender 5.2.5 LTS Linux binary into the temporary VM (not the user's device). The MCP endpoint also has `write_workspace_file` and `read_workspace_file_chunk` for transferring user assets and rendered outputs in bounded base64 chunks (4 MiB upload / 2 MiB download per call). Keep paths workspace-relative.
 
 Add-on support includes `list_blender_addons` and `enable_blender_addon` for modules already installed in the cloud Blender build. The runtime does not magically include every third-party add-on; installing an add-on may require a compatible package, extension repository access, licensing, or extra dependencies.
+
+
+## Permanent/stable endpoint option
+
+For a stable HTTPS URL that does not change every Colab session, use the Docker + Caddy VPS deployment in [PERSISTENT_DEPLOYMENT.md](PERSISTENT_DEPLOYMENT.md). It adds automatic container restart, a health endpoint, HTTPS certificate management and persistent /data/workspace storage. The VPS provider still controls actual uptime; a free VM may stop or be reclaimed, so uninterrupted availability cannot be promised. Use a paid always-on VPS for the more reliable option. Do not use the Colab trycloudflare URL as a permanent endpoint.
