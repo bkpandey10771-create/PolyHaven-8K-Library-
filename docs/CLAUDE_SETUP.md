@@ -1,14 +1,12 @@
 # Use this repository with Claude
 
-There are two distinct Claude workflows.
-
 ## Claude Code with local MCP
 
-Clone this repository on a machine or cloud environment where Claude Code can access the folder.
+Install the package in an environment where Claude Code can execute it:
 
     python -m pip install -e ".[mcp]"
 
-Add this to the Claude Code MCP configuration, changing the working directory to the absolute repository path:
+Configure the local stdio server (adjust the absolute working directory):
 
     {
       "mcpServers": {
@@ -20,26 +18,25 @@ Add this to the Claude Code MCP configuration, changing the working directory to
       }
     }
 
-Restart Claude Code and confirm these tools appear: search_assets, inspect_asset, download_asset.
-
-The Claude Code skill is also included at .claude/skills/polyhaven-library/SKILL.md. Keep the root SKILL.md with it.
+Restart Claude Code. Tools: `search_assets`, `inspect_asset`, `download_asset`, `bulk_download_assets`.
 
 ## Claude.ai web and mobile
 
-Uploading or attaching this GitHub repository gives Claude instructions and source files to read. It does not run the Python program and does not automatically create an MCP connection.
+A ZIP or GitHub repository attachment gives Claude instructions/source code to read; it does not execute Python or create an MCP connection. Live tools inside Claude.ai require a deployed remote MCP server reachable over HTTPS and a Claude connector that supports custom MCP servers. This repository currently ships a local stdio MCP server, not a hosted endpoint.
 
-For live search and downloads inside Claude.ai, a reachable remote MCP server must be deployed on a public HTTPS endpoint and connected in Claude's connector settings, if the user's Claude plan/workspace supports custom connectors. This repository currently provides a local stdio MCP server, not a hosted remote server. Do not enter the GitHub repository URL as if it were an MCP server URL.
+## Coverage and download modes
 
-## MCP tools
-
-- search_assets: search the live official catalog by query and asset type.
-- inspect_asset: inspect files, formats, sizes, hashes, and selected resolution.
-- download_asset: download one selected asset to the server filesystem after user request.
+- `/v2/assets` is used for the live metadata catalog and includes public early-access metadata.
+- `/v2/files/{id}` supplies downloadable files for released assets.
+- Early-access file lists require an eligible Poly Haven API key. Set `POLYHAVEN_API_KEY` in the server environment; never commit the key.
+- Default download: exact 8K where available, otherwise highest labelled resolution.
+- `all_variants=true`: every file variant exposed by the API, including alternate resolutions/formats and unlabelled extras.
+- `bulk_download_assets`: guarded by `confirm_large_download=true`; it can consume substantial storage and bandwidth. Use a limit for testing.
 
 ## Android-only note
 
-A phone can store and upload the repository, but running a persistent MCP server and giving Claude.ai access to local files is not automatic. A hosted HTTPS MCP deployment or supported cloud development environment is needed for a phone-only setup.
+A phone can store/upload the repository, but it cannot make a local stdio MCP server reachable to Claude.ai by itself. Use a hosted HTTPS MCP deployment or a supported cloud development environment.
 
 ## Attribution
 
-Show **Powered by Poly Haven** whenever presenting assets from the live API. Follow https://polyhaven.com/our-api.
+Show **Powered by Poly Haven** when presenting assets from the live API. Follow https://polyhaven.com/our-api.
