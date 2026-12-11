@@ -45,7 +45,7 @@ See [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md). This repository supplies a loc
 
 ## Video production notes
 
-See [docs/AI_VIDEO_WORKFLOW.md](docs/AI_VIDEO_WORKFLOW.md), [character template](production/character.template.json), and [edit template](production/edit.template.json). Rigify requires a fitted metarig; lip sync requires facial shape keys and external Rhubarb timing output. GitHub Actions tests CPU rendering. GPU rendering requires a separately provisioned self-hosted GPU runner; this repository does not host a GPU.
+See [docs/AI_VIDEO_WORKFLOW.md](docs/AI_VIDEO_WORKFLOW.md), [character template](production/character.template.json), and [edit template](production/edit.template.json). Rigify requires a fitted metarig; lip sync requires facial shape keys and external Rhubarb timing output. GitHub Actions tests CPU rendering. GPU rendering can be attempted with the [Colab GPU notebook](notebooks/colab_blender_gpu.ipynb) if Colab grants a GPU session, or with your own self-hosted runner; availability is not guaranteed.
 
 - This repository does not contain all Poly Haven binary files. It queries the official API and downloads selected files on demand.
 - Not every asset has an 8K version. For models, 8K describes texture maps, not mesh polygon count.
