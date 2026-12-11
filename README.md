@@ -11,7 +11,7 @@ A live catalog browser, advanced API client, downloader, Claude MCP server, and 
 - 8K-first file selection; otherwise highest labelled resolution; optional all formats/resolutions.
 - Download dependencies, MD5 verification, partial-download resume, bulk manifest and dry-run.
 - Claude MCP tools for searching, inspecting, downloading and catalog discovery.
-- Blender add-on: set local HDRI as World, create a PBR material from texture maps, import local .blend/.fbx/.glb/.gltf/.obj files.
+- Blender add-on: set local HDRI as World, create a PBR material from texture maps, import local .blend/.fbx/.glb/.gltf/.obj files.\n- Claude-driven 3D video starter pipeline: validated scene-plan JSON, Blender background builder, HDRI/PBR setup, camera and transform keyframes, Eevee/Cycles, H.264 animation rendering.
 
 ## Install
 ```bash
