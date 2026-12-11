@@ -1,0 +1,7 @@
+[Unit]
+Description=Check and recover Cloud Blender MCP health
+After=docker.service blender-stack.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/blender-health-watchdog
