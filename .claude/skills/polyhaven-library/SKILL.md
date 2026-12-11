@@ -1,6 +1,6 @@
 ---
 name: polyhaven-library
-description: Search, inspect, select, and download Poly Haven HDRIs, PBR textures, and 3D models, including all available resolutions and formats.
+description: Search, inspect, filter, compare, and download Poly Haven HDRIs, PBR textures, and 3D models.
 ---
 
 # Poly Haven Library
@@ -8,33 +8,26 @@ description: Search, inspect, select, and download Poly Haven HDRIs, PBR texture
 Use the official Poly Haven API integration. Always credit assets: **Powered by Poly Haven**.
 
 ## Workflow
-
-1. Search the live catalog using `search_assets`; filter by `hdris`, `textures`, or `models`.
-2. The catalog includes public early-access metadata. Staging assets are not exposed.
-3. Inspect the exact asset with `inspect_asset` before choosing files.
-4. Default mode prefers exact 8K, otherwise the highest labelled resolution.
-5. Use `all_variants=true` when the user asks for all resolutions/formats; this can be a large download.
-6. For models, inspect file formats and API-provided dependencies. Download dependencies when supplied.
-7. Explain listed file sizes and storage needs before bulk downloads.
-8. Never bulk-download the full library unless the user explicitly requests it. The MCP bulk tool requires `confirm_large_download=true` as a second safeguard.
-9. Early-access file URLs require an eligible API key configured as `POLYHAVEN_API_KEY`; never ask the user to paste secrets into chat or commit keys.
-10. Do not claim Blender import unless a Blender integration is actually connected.
-11. Use only official API-returned URLs and follow attribution/User-Agent conditions.
+1. Use `search_assets` for semantic or keyword search; filter by type, category, tag and sort.
+2. Use `get_asset_taxonomy` and `get_category_counts` to discover the current category tree and available attributes.
+3. Use `inspect_asset` before downloading; it returns metadata, available file variants, sizes, checksums and dependencies.
+4. Default file selection prefers exact 8K, otherwise the highest labelled resolution. Use `all_variants=true` only when requested.
+5. Use `find_similar_assets` to find alternatives to a chosen asset.
+6. Download models with API-provided dependencies. Never invent file URLs.
+7. Explain storage and bandwidth implications before bulk downloads. The bulk tool requires `confirm_large_download=true` as a safeguard.
+8. Early-access file URLs require an eligible key in `POLYHAVEN_API_KEY`; never request secrets in chat or commit them.
+9. Blender add-on supports local HDRI world setup, local PBR map node setup, and local model import. It does not itself provide a running Blender instance.
+10. Do not claim remote Claude MCP access until a remote HTTPS server is actually deployed and connected.
+11. Follow Poly Haven's live API User-Agent and visible credit requirements.
 
 ## MCP tools
-
-- `search_assets(query, asset_type, limit)`
+- `search_assets(query, asset_type, limit, category, tag, sort)`
 - `inspect_asset(asset_id, all_variants)`
+- `get_asset_taxonomy(asset_type)`
+- `get_category_counts(asset_type)`
+- `find_similar_assets(asset_id, limit)`
 - `download_asset(asset_id, output_directory, all_variants)`
 - `bulk_download_assets(asset_type, output_directory, all_variants, confirm_large_download, limit)`
 
-## CLI
-
-- `polyhaven list --type all`
-- `polyhaven info ASSET_ID --all-variants`
-- `polyhaven download ASSET_ID --all-variants`
-- `polyhaven bulk-download --type all --dry-run`
-
-## Important
-
-The repository is an API client and downloader, not a copy of all Poly Haven binary files. Downloaded content is stored outside Git by default. Not every asset has 8K. Model 8K refers to texture maps, not geometry. Public early-access metadata does not mean the corresponding files are downloadable without an eligible key.
+## Important limits
+This repository is an API client and workflow tool, not a mirror of all Poly Haven binary files. Staging assets are not exposed by the public API. Not every asset has 8K. For models, 8K describes texture resolution, not mesh polygon count. Public early-access metadata does not imply downloadable files without an eligible key.
