@@ -139,6 +139,7 @@ def apply_character_pipeline(imported_objects,item):
                 shape=blocks.get(name)
                 if not shape: raise RuntimeError("Facial shape key not found: "+name)
                 shape.value=float(value); shape.keyframe_insert(data_path="value",frame=frame)
+    return rig_obj
 
 def smooth_animation_curves():
     for action in bpy.data.actions:
@@ -151,11 +152,15 @@ def add_object(item):
     if item.get("model_path"):
         objects=import_model(item["model_path"])
         if not objects: raise RuntimeError("Model import produced no objects: "+item["model_path"])
-        apply_character_pipeline(objects,item)
+        character_rig=apply_character_pipeline(objects,item)
         root=bpy.data.objects.new(item.get("name","Imported Asset")+" Root",None)
         bpy.context.scene.collection.objects.link(root)
-        for obj in objects:
-            obj.parent=root
+        for child in objects:
+            if character_rig and child.type=="MESH" and child.parent==character_rig:
+                continue
+            child.parent=root
+        if character_rig and character_rig not in objects:
+            character_rig.parent=root
         obj=root
     else:
         primitive=item.get("primitive","cube")
