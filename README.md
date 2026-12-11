@@ -82,6 +82,25 @@ Run tests locally:
 python -m unittest discover -s tests -v
 ```
 
+
+## Claude integration
+
+This repository now includes a Claude skill and a Model Context Protocol (MCP) server.
+
+- Root skill instructions: `SKILL.md`
+- Claude Code skill: `.claude/skills/polyhaven-library/SKILL.md`
+- MCP server: `polyhaven-library` with live search, asset inspection, and explicit-request downloads.
+- Setup guide: [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md)
+
+For Claude Code, install the optional MCP dependency:
+
+```bash
+python -m pip install -e ".[mcp]"
+python -m polyhaven8k.mcp_server
+```
+
+Then configure the local MCP server as described in the setup guide. **Uploading this repository to Claude.ai alone does not execute the code or connect MCP.** Claude.ai requires a reachable remote HTTPS MCP server for live tools; this repo currently contains a local stdio server, not a hosted service.
+
 ## License
 
 The downloader code is MIT licensed (see [LICENSE](LICENSE)). Poly Haven asset files remain under Poly Haven's CC0 dedication; see the official site for details.
