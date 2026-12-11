@@ -308,7 +308,7 @@ def polyhaven_inspect_asset(asset_id: str, all_variants: bool = False):
     return _tool_callable(_ph_inspect)(asset_id, all_variants)
 
 @mcp.tool()
-def polyhaven_download_asset(asset_id: str, output_directory: str = "/content/blender-workspace/assets",
+def polyhaven_download_asset(asset_id: str, output_directory: str = "assets",
                              all_variants: bool = False):
     """Download a Poly Haven asset and dependencies into the cloud Blender workspace."""
     target = _workspace_path(output_directory)
