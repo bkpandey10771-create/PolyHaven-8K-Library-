@@ -31,3 +31,16 @@ Use the official Poly Haven API integration. Always credit assets: **Powered by 
 
 ## Important limits
 This repository is an API client and workflow tool, not a mirror of all Poly Haven binary files. Staging assets are not exposed by the public API. Not every asset has 8K. For models, 8K describes texture resolution, not mesh polygon count. Public early-access metadata does not imply downloadable files without an eligible key.
+
+
+## Claude-driven 3D video production
+For a new 3D animated video, do not stop at finding assets:
+1. Plan shots, story beats, camera, objects, lighting mood, animation, FPS and output resolution.
+2. Search/select Poly Haven HDRIs and PBR maps; inspect exact file variants before download.
+3. Download approved assets and use only confirmed local paths in the Blender scene plan.
+4. Create a JSON scene plan using `production/scene.template.json`.
+5. Call `validate_video_scene_plan` before rendering.
+6. Where Blender is installed, run `blender -b --python blender_scripts/build_video_scene.py -- --spec scene.json`.
+7. Review frames/render output and iterate; never claim a render completed unless the runtime confirms it.
+
+The included builder supports basic mesh primitives, Principled PBR maps, HDRI world lighting, camera setup, transform keyframes, Eevee/Cycles selection and H.264 animation output. See `docs/AI_VIDEO_WORKFLOW.md` for limitations and the full workflow.
