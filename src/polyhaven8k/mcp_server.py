@@ -4,7 +4,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from .api import get_assets, get_files, get_asset_info, search_assets as api_search, get_taxonomy, get_categories, get_similar
 from .selection import select_files
-from .cli import download_asset as download_asset_cli, human_size, safe_name
+from .cli import download_asset as download_asset_cli, human_size, safe_name\nfrom .production import validate_scene_spec
 
 mcp = FastMCP("Poly Haven 8K Library")
 
@@ -110,6 +110,11 @@ def bulk_download_assets(asset_type: str = "all", output_directory: str = "PolyH
         manifest_path.write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     return {"assets_queued":len(ids),"completed":len(manifest["completed"]),
             "failed":len(manifest["failed"]),"manifest":str(manifest_path),"destination":str(root.resolve())}
+
+@mcp.tool()
+def validate_video_scene_plan(scene_spec: dict[str, Any]) -> dict[str, Any]:
+    """Validate a Claude-authored Blender 3D animation scene plan before rendering."""
+    return validate_scene_spec(scene_spec)
 
 def main() -> None: mcp.run()
 if __name__ == "__main__": main()
