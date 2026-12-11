@@ -1,0 +1,16 @@
+{
+  "clips": [
+    {"path":"renders/shot_01.mp4","start":0,"duration":4.0},
+    {"path":"renders/shot_02.mp4","start":0,"duration":4.0}
+  ],
+  "voiceover":{"path":"audio/voiceover.wav","volume":1.0},
+  "music":{"path":"audio/music.wav","volume":0.24},
+  "sfx":[{"path":"audio/impact.wav","start":2.5,"volume":0.65}],
+  "subtitles":"captions/final.srt",
+  "resolution":[1920,1080],
+  "fps":30,
+  "fade_seconds":0.5,
+  "preset":"medium",
+  "crf":18,
+  "output":"renders/final_edited.mp4"
+}
