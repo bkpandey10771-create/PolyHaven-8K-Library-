@@ -19,7 +19,7 @@ def search_assets(query: str = "", asset_type: str = "all", limit: int = 50,
         assets = get_assets(asset_type)
         ordered = []
         for item in ids:
-            asset_id = item if isinstance(item, str) else item.get("id", item.get("asset_id", ""))
+            asset_id = item if isinstance(item, str) else item.get("slug", item.get("id", item.get("asset_id", "")))
             if asset_id in assets: ordered.append((asset_id, assets[asset_id]))
         if not ordered: ordered = list(assets.items())
     else:
