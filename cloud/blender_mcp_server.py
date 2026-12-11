@@ -353,7 +353,7 @@ def polyhaven_download_asset(asset_id: str, output_directory: str = "assets",
 
 @mcp.tool()
 def polyhaven_bulk_download_assets(asset_type: str = "all",
-                                   output_directory: str = "/content/blender-workspace/assets",
+                                   output_directory: str = "assets",
                                    all_variants: bool = False, confirm_large_download: bool = False,
                                    limit: int = 0):
     """Bulk download Poly Haven assets; explicit confirmation required."""
