@@ -40,3 +40,11 @@ A phone can store/upload this repository, but it cannot make a local stdio MCP s
 
 ## Attribution
 Show **Powered by Poly Haven** when presenting assets from the live API. Follow https://polyhaven.com/our-api.
+
+## Claude remote Blender (no local Blender install)
+
+For Claude.ai/mobile, launch the [Colab remote Blender MCP notebook](https://colab.research.google.com/github/bkpandey10771-create/PolyHaven-8K-Library-/blob/main/notebooks/colab_blender_remote_mcp.ipynb). It installs Blender inside a temporary cloud VM, starts the authenticated remote MCP server in `cloud/blender_mcp_server.py`, and creates a temporary HTTPS tunnel. In Claude's custom remote MCP connector, enter the notebook's URL ending in `/mcp` and add the header `Authorization: Bearer YOUR_RUNTIME_TOKEN`. Never publish or commit this token.
+
+The remote server provides `execute_blender_python` (full `bpy` API), `run_blender_operator`, `list_blender_operators`, `inspect_blender_scene`, `get_blender_capabilities`, `render_blender_scene`, `save_blender_project`, and `list_blender_workspace`. This exposes the installed Blender build's operators and Python API rather than duplicating every UI button as a separate MCP tool. Add-ons and external dependencies must still be installed in that runtime when required.
+
+The Colab session must remain running. Free GPU availability and session duration are not guaranteed. The workspace is temporary; export/download .blend files, renders and assets before stopping the session. A GitHub repository or ZIP by itself cannot start Blender or provide a live MCP endpoint.
