@@ -52,3 +52,8 @@ The Colab session must remain running. Free GPU availability and session duratio
 The same remote endpoint also exposes the Poly Haven asset search, inspection, download, taxonomy and similar-asset tools (prefixed `polyhaven_`) plus `validate_video_scene_plan`. The Colab notebook installs this repository into the cloud runtime so Claude can download selected source assets and use them in Blender without a local installation.
 The notebook now installs the official Blender 5.2.5 LTS binary inside Colab. For moving source assets into the cloud or retrieving renders/projects, Claude can use `write_workspace_file` (4 MiB chunks) and `read_workspace_file_chunk` (2 MiB chunks), using workspace-relative paths. Keep the runtime alive during transfers and export important work before it ends.
 The cloud MCP also provides `list_blender_addons` and `enable_blender_addon` for add-ons bundled or preinstalled in that Blender build. It cannot guarantee every third-party add-on is present; install compatible packages and dependencies separately when needed.
+
+
+## Persistent Claude ↔ Blender connection
+
+For a stable endpoint independent of Colab, deploy the VPS service using [cloud/PERSISTENT_DEPLOYMENT.md](../cloud/PERSISTENT_DEPLOYMENT.md). Configure Claude once with https://YOUR_DOMAIN/mcp and the bearer token. Docker restart policies, health checks, Caddy HTTPS and persistent storage are included. A real always-on VPS and domain are required; the provider/network can still have outages, and no zero-disconnect guarantee is possible. The repository cannot provision or pay for that server automatically.
