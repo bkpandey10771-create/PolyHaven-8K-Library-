@@ -1,0 +1,13 @@
+{
+  "scene": {"fps": 30, "frames": 150, "resolution": [1920, 1080], "engine": "BLENDER_EEVEE_NEXT"},
+  "hdri": "/absolute/path/to/polyhaven_environment.exr",
+  "lighting": {"hdri_strength": 0.8, "add_key_light": true, "key_location": [4, -4, 6], "key_energy": 900},
+  "camera": {"location": [6, -8, 5], "target": [0, 0, 0], "lens": 50},
+  "objects": [
+    {"name": "Hero Object", "primitive": "sphere", "location": [0, 0, 0], "scale": [1, 1, 1],
+     "material": {"base_color": [0.8, 0.8, 0.8, 1], "roughness": 0.35, "metallic": 0.1,
+       "textures": {"basecolor": "/absolute/path/to/basecolor.jpg", "roughness": "/absolute/path/to/roughness.jpg", "normal": "/absolute/path/to/normal.jpg"}},
+     "animation": [{"frame": 1, "location": [0, 0, 0]}, {"frame": 150, "location": [0, 0, 2], "rotation": [0, 360, 0]}]}
+  ],
+  "render": {"output": "//renders/shot", "blend_output": "//production_scene.blend", "resolution_percentage": 100, "view_transform": "AgX", "save_blend": true}
+}
