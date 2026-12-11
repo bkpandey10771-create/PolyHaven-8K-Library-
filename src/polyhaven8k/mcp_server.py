@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 from mcp.server.fastmcp import FastMCP
 from .api import get_assets, get_files
-from .cli import safe_name, download_one, human_size, download_asset
+from .cli import safe_name, download_one, human_size, download_asset as download_asset_cli
 from .selection import select_files
 
 mcp = FastMCP("polyhaven-library")
@@ -36,7 +36,7 @@ def inspect_asset(asset_id: str, all_variants: bool = False) -> dict[str, Any]:
             "note":"8K preferred by default, otherwise highest labelled resolution. all_variants=true returns all exposed variants. Early-access file URLs require a Poly Haven early-access API key (POLYHAVEN_API_KEY)."}
 
 @mcp.tool()
-def download_asset_tool(asset_id: str, output_directory: str = "PolyHaven-Downloads", all_variants: bool = False) -> dict[str, Any]:
+def download_asset(asset_id: str, output_directory: str = "PolyHaven-Downloads", all_variants: bool = False) -> dict[str, Any]:
     """Download one asset after explicit user request; optionally download every format/resolution."""
     tree=get_files(asset_id); selected,resolution=select_files(tree,all_variants=all_variants)
     if not selected: return {"asset_id":asset_id,"downloaded":0,"message":"No downloadable files exposed."}
@@ -71,7 +71,7 @@ def bulk_download_assets(asset_type: str = "all", output_directory: str = "PolyH
     for asset_id in ids:
         if asset_id in manifest["completed"]: continue
         try:
-            count,size=download_asset(asset_id,str(root),all_variants)
+            count,size=download_asset_cli(asset_id,str(root),all_variants)
             manifest["completed"][asset_id]={"files":count,"listed_bytes":size}
             manifest["failed"].pop(asset_id,None)
         except Exception as exc: manifest["failed"][asset_id]=str(exc)
