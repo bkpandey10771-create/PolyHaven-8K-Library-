@@ -101,7 +101,22 @@ def apply_character_pipeline(imported_objects,item):
                 if "scale" in pose:
                     bone.scale=pose["scale"]; bone.keyframe_insert(data_path="scale",frame=frame)
     face_cfg=item.get("face",{})
-    for key in face_cfg.get("visemes",[]):
+    viseme_keys=list(face_cfg.get("visemes",[]))
+    cue_file=face_cfg.get("rhubarb_json")
+    if cue_file:
+        if not os.path.isfile(cue_file): raise FileNotFoundError("Rhubarb lip-sync JSON not found: "+cue_file)
+        with open(cue_file,encoding="utf-8") as handle: cues=json.load(handle).get("mouthCues",[])
+        mapping=face_cfg.get("rhubarb_map",{"A":"viseme_A","B":"viseme_B","C":"viseme_C","D":"viseme_D","E":"viseme_E","F":"viseme_F","X":"viseme_rest"})
+        fps=bpy.context.scene.render.fps; start=bpy.context.scene.frame_start
+        for cue in cues:
+            shape_name=mapping.get(cue.get(" mouthShape",cue.get("mouthShape")))
+            if not shape_name: continue
+            first=start+round(float(cue["start"])*fps); last=start+round(float(cue["end"])*fps)
+            weights={name:0.0 for name in mapping.values()}
+            weights[shape_name]=1.0
+            viseme_keys.append({"frame":first,"weights":weights})
+            viseme_keys.append({"frame":last,"weights":{name:0.0 for name in mapping.values()}})
+    for key in viseme_keys:
         frame=int(key["frame"])
         for mesh in (o for o in imported_objects if o.type=="MESH" and o.data.shape_keys):
             blocks=mesh.data.shape_keys.key_blocks
