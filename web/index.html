@@ -16,9 +16,9 @@ a{color:#9cc9ff}.actions{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
 <div id="status">Loading Poly Haven catalog…</div><div id="grid" class="grid"></div>
 <p style="margin-top:24px">Powered by <a href="https://polyhaven.com" target="_blank" rel="noreferrer">Poly Haven</a>. Assets are CC0; API usage requires a clear Poly Haven credit. This browser fetches metadata live and does not store asset binaries.</p></main>
 <script>
-const API="https://api.polyhaven.com";let all={},results=[];
+const API="/api";let all={},results=[];
 const $=id=>document.getElementById(id);
-async function json(path){const r=await fetch(API+path,{headers:{"Accept":"application/json","User-Agent":"PolyHaven8KLibraryBrowser/1.0"}});if(!r.ok)throw Error("API "+r.status);const x=await r.json();return x.data??x}
+async function json(path){const r=await fetch(API+path,{headers:{"Accept":"application/json"}});if(!r.ok)throw Error("API "+r.status);const x=await r.json();return x.data??x}
 async function load(){ $("status").textContent="Fetching live catalog…";try{all=await json("/v2/assets?type="+$("type").value);filter()}catch(e){$("status").textContent="Could not load catalog: "+e.message+" — check network/API availability."}}
 function filter(){let q=$("q").value.toLowerCase(),cat=$("category").value.toLowerCase(),tag=$("tag").value.toLowerCase();
 results=Object.entries(all).filter(([id,a])=>{let hay=[id,a.name,a.description,...(a.tags||[])].join(" ").toLowerCase();return (!q||hay.includes(q))&&(!cat||String(a.category||"").toLowerCase().includes(cat))&&(!tag||(a.tags||[]).some(t=>t.toLowerCase().includes(tag)))});
