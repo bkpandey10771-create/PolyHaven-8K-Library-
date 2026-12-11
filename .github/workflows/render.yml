@@ -32,7 +32,11 @@ jobs:
       - name: Install Blender and Python dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y ffmpeg libx11-6 libxxf86vm1 libxi6 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libdbus-1-3 libfontconfig1 libfreetype6 libharfbuzz0b libopenal1 libsndfile1 libtbb12 libwayland-client0 libdecor-0-0
+          wget -q --show-progress -O /tmp/blender-5.2.5-linux-x64.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          sudo tar -xf /tmp/blender-5.2.5-linux-x64.tar.xz -C /opt
+          echo "/opt/blender-5.2.5-linux-x64" >> "$GITHUB_PATH"
+          /opt/blender-5.2.5-linux-x64/blender --version
           python -m pip install '.[mcp]'
       - name: Validate scene plan
         run: |
