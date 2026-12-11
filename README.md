@@ -11,7 +11,8 @@ A live catalog browser, advanced API client, downloader, Claude MCP server, and 
 - 8K-first file selection; otherwise highest labelled resolution; optional all formats/resolutions.
 - Download dependencies, MD5 verification, partial-download resume, bulk manifest and dry-run.
 - Claude MCP tools for searching, inspecting, downloading and catalog discovery.
-- Blender add-on: set local HDRI as World, create a PBR material from texture maps, import local .blend/.fbx/.glb/.gltf/.obj files.\n- Claude-driven 3D video starter pipeline: validated scene-plan JSON, Blender background builder, HDRI/PBR setup, camera and transform keyframes, Eevee/Cycles, H.264 animation rendering.
+- Blender add-on: set local HDRI as World, create PBR materials and import local models.
+- Claude-directed 3D video pipeline: validated scene plans, HDRI/PBR and model import, camera/pose animation, Rigify metarig support, shape-key lip sync from Rhubarb cue JSON, Eevee/Cycles rendering, and FFmpeg editing with subtitles, voice/music/SFX mix and H.264 export.
 
 ## Install
 ```bash
@@ -42,7 +43,10 @@ Install `blender_addon/polyhaven_workflow_tools.py` from Blender Preferences →
 ## Claude MCP
 See [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md). This repository supplies a local stdio MCP server. Claude.ai/mobile custom connectors require a separately deployed remote HTTPS MCP endpoint; this repo is not hosted as a remote service yet.
 
-## Video production notes\n\nSee [docs/AI_VIDEO_WORKFLOW.md](docs/AI_VIDEO_WORKFLOW.md), [character template](production/character.template.json), and [edit template](production/edit.template.json). Rigify requires a fitted metarig; lip sync requires facial shape keys and external Rhubarb timing output. GitHub Actions tests CPU rendering. GPU rendering requires a separately provisioned self-hosted GPU runner; this repository does not host a GPU.\n\n## Important limits
+## Video production notes
+
+See [docs/AI_VIDEO_WORKFLOW.md](docs/AI_VIDEO_WORKFLOW.md), [character template](production/character.template.json), and [edit template](production/edit.template.json). Rigify requires a fitted metarig; lip sync requires facial shape keys and external Rhubarb timing output. GitHub Actions tests CPU rendering. GPU rendering requires a separately provisioned self-hosted GPU runner; this repository does not host a GPU.
+
 - This repository does not contain all Poly Haven binary files. It queries the official API and downloads selected files on demand.
 - Not every asset has an 8K version. For models, 8K describes texture maps, not mesh polygon count.
 - Public early-access metadata is visible; early-access file URLs require an eligible API key. Staging assets are not listed by the public API.
