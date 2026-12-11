@@ -1,0 +1,27 @@
+{
+  "scene": {"fps":30,"frames":180,"resolution":[1920,1080],"engine":"BLENDER_EEVEE_NEXT"},
+  "camera": {"location":[0,-7,2.2],"target":[0,0,1.1],"lens":55,"dof":{"enabled":true,"focus_object":"Hero Focus","fstop":2.8}},
+  "objects": [
+    {
+      "name":"Hero Character",
+      "model_path":"assets/character_with_metarig.glb",
+      "location":[0,0,0],
+      "rig":{
+        "generate_rigify":true,
+        "metarig_object":"metarig",
+        "bind_meshes":true,
+        "pose_keys":[
+          {"frame":1,"bones":{"spine":{"rotation":[0,0,0]},"upper_arm.L":{"rotation":[0,0,0]}}},
+          {"frame":90,"bones":{"spine":{"rotation":[0,0,8]},"upper_arm.L":{"rotation":[0,0,-35]}}},
+          {"frame":180,"bones":{"spine":{"rotation":[0,0,0]},"upper_arm.L":{"rotation":[0,0,0]}}}
+        ]
+      },
+      "face":{
+        "rhubarb_json":"audio/voiceover.rhubarb.json",
+        "rhubarb_map":{"A":"viseme_A","B":"viseme_B","C":"viseme_C","D":"viseme_D","E":"viseme_E","F":"viseme_F","X":"viseme_rest"}
+      }
+    }
+  ],
+  "lighting":{"add_key_light":true,"key_energy":1000,"key_size":4},
+  "render":{"output":"renders/character_shot","blend_output":"renders/character_shot.blend","save_blend":true,"motion_blur":true,"quality":"HIGH"}
+}
