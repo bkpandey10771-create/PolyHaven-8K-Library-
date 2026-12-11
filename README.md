@@ -56,3 +56,7 @@ See [docs/AI_VIDEO_WORKFLOW.md](docs/AI_VIDEO_WORKFLOW.md), [character template]
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Full cloud Blender control (no local install)
+
+For Claude to operate Blender without installing Blender on your phone, PC, or laptop, use the authenticated remote MCP runtime in [cloud/README.md](cloud/README.md) and launch [the Colab remote MCP notebook](https://colab.research.google.com/github/bkpandey10771-create/PolyHaven-8K-Library-/blob/main/notebooks/colab_blender_remote_mcp.ipynb). Blender is installed only inside the temporary cloud VM. Claude receives the full Blender Python API through authenticated MCP tools, including generic Python execution and operator discovery. Keep the Colab session running and configure Claude's remote MCP connector with the printed HTTPS URL and bearer header. Free GPU/session availability is not guaranteed; export files before the runtime ends. Uploading this repo alone does not host Blender.
