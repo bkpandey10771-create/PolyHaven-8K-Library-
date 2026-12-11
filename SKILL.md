@@ -27,7 +27,7 @@ Use the official Poly Haven API integration. Always credit assets: **Powered by 
 - `get_category_counts(asset_type)`
 - `find_similar_assets(asset_id, limit)`
 - `download_asset(asset_id, output_directory, all_variants)`
-- `bulk_download_assets(asset_type, output_directory, all_variants, confirm_large_download, limit)`
+- `bulk_download_assets(asset_type, output_directory, all_variants, confirm_large_download, limit)`\n- `validate_video_scene_plan(scene_spec)`
 
 ## Important limits
 This repository is an API client and workflow tool, not a mirror of all Poly Haven binary files. Staging assets are not exposed by the public API. Not every asset has 8K. For models, 8K describes texture resolution, not mesh polygon count. Public early-access metadata does not imply downloadable files without an eligible key.
