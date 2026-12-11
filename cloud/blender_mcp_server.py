@@ -230,6 +230,62 @@ print("BLENDER_RESULT="+json.dumps(result))
 """
     return _run_blender(code)
 
+
+# Poly Haven tools are exposed on the same remote endpoint so Claude can find/download
+# source assets and then import them into the active cloud Blender workspace.
+from polyhaven8k.mcp_server import (
+    search_assets as _ph_search, inspect_asset as _ph_inspect,
+    get_asset_taxonomy as _ph_taxonomy, get_category_counts as _ph_categories,
+    find_similar_assets as _ph_similar, download_asset as _ph_download,
+    bulk_download_assets as _ph_bulk_download,
+    validate_video_scene_plan as _ph_validate_scene,
+)
+
+@mcp.tool()
+def polyhaven_search_assets(query: str = "", asset_type: str = "all", limit: int = 50,
+                            category: str = "", tag: str = "", sort: str = "relevance"):
+    """Search Poly Haven HDRIs, PBR textures and 3D models."""
+    return _ph_search(query, asset_type, limit, category, tag, sort)
+
+@mcp.tool()
+def polyhaven_inspect_asset(asset_id: str, all_variants: bool = False):
+    """Inspect Poly Haven asset files, resolutions, formats and dependencies."""
+    return _ph_inspect(asset_id, all_variants)
+
+@mcp.tool()
+def polyhaven_download_asset(asset_id: str, output_directory: str = "/content/blender-workspace/assets",
+                             all_variants: bool = False):
+    """Download a Poly Haven asset and dependencies into the cloud Blender workspace."""
+    return _ph_download(asset_id, output_directory, all_variants)
+
+@mcp.tool()
+def polyhaven_bulk_download_assets(asset_type: str = "all",
+                                   output_directory: str = "/content/blender-workspace/assets",
+                                   all_variants: bool = False, confirm_large_download: bool = False,
+                                   limit: int = 0):
+    """Bulk download Poly Haven assets; explicit confirmation required."""
+    return _ph_bulk_download(asset_type, output_directory, all_variants, confirm_large_download, limit)
+
+@mcp.tool()
+def polyhaven_asset_taxonomy(asset_type: str):
+    """Get Poly Haven category taxonomy and attribute schema."""
+    return _ph_taxonomy(asset_type)
+
+@mcp.tool()
+def polyhaven_category_counts(asset_type: str = "all"):
+    """Get Poly Haven asset category counts."""
+    return _ph_categories(asset_type)
+
+@mcp.tool()
+def polyhaven_find_similar_assets(asset_id: str, limit: int = 20):
+    """Find Poly Haven assets similar to a selected asset."""
+    return _ph_similar(asset_id, limit)
+
+@mcp.tool()
+def validate_video_scene_plan(scene_spec: dict[str, Any]):
+    """Validate a scene plan before creating or rendering it in Blender."""
+    return _ph_validate_scene(scene_spec)
+
 def main() -> None:
     app = mcp.streamable_http_app()
     app.add_middleware(TokenMiddleware)
