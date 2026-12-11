@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+[[ "$ROOT" == "/opt/cloud-blender" ]] || { echo "Clone the repository into /opt/cloud-blender first." >&2; exit 1; }
 [[ "$(uname -m)" == "x86_64" ]] || { echo "This Blender image currently requires x86_64; host is $(uname -m)." >&2; exit 1; }
 [[ $EUID -eq 0 ]] || { echo "Run with: sudo bash cloud/install-tailscale-funnel.sh"; exit 1; }
 [[ -f docker-compose.tailscale.yml && -f cloud/Dockerfile ]] || { echo "Run from the repository root."; exit 1; }
@@ -63,7 +64,7 @@ install -D -m 0644 cloud/systemd/blender-tailscale-funnel.service /etc/systemd/s
 systemctl daemon-reload
 systemctl enable --now blender-stack.service
 systemctl enable --now blender-tailscale-funnel.service
-install -D -m 0755 cloud/systemd/blender-health-watchdog.sh /usr/local/sbin/blender-health-watchdog
+install -D -m 0755 cloud/systemd/blender-health-watchdog-tailscale.sh /usr/local/sbin/blender-health-watchdog
 install -D -m 0644 cloud/systemd/blender-health-watchdog.service /etc/systemd/system/blender-health-watchdog.service
 install -D -m 0644 cloud/systemd/blender-health-watchdog.timer /etc/systemd/system/blender-health-watchdog.timer
 install -D -m 0755 cloud/systemd/blender-backup.sh /usr/local/sbin/blender-backup
