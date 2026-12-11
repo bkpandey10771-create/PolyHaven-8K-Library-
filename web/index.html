@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poly Haven Asset Browser</title><style>
+:root{color-scheme:dark;font:15px system-ui;background:#101318;color:#eef2f7}*{box-sizing:border-box}body{margin:0}
+header{padding:24px max(18px,4vw);background:#171d26;border-bottom:1px solid #303846}h1{margin:0 0 6px;font-size:clamp(24px,4vw,38px)}p{color:#aeb8c6;margin:5px 0}
+main{padding:20px max(14px,4vw)}.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}
+input,select,button{background:#202936;color:#fff;border:1px solid #3a4656;border-radius:9px;padding:12px;min-width:0}
+#status{margin:12px 0;color:#b8c6d8}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:#1a222d;border:1px solid #303b4a;border-radius:12px;overflow:hidden}.card img{width:100%;height:150px;object-fit:cover;background:#101318}
+.card section{padding:12px}.card h3{margin:0 0 6px}.meta{font-size:12px;color:#aeb8c6}.tags{font-size:12px;color:#c3d2e3;margin-top:8px}
+a{color:#9cc9ff}.actions{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+@media(max-width:650px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
+</style></head><body><header><h1>Poly Haven Asset Browser</h1><p>HDRIs · PBR Textures · 3D Models · Live official catalog</p></header>
+<main><div class="tools"><input id="q" placeholder="Search assets, materials, tags…"><select id="type"><option value="all">All types</option><option value="hdris">HDRIs</option><option value="textures">Textures</option><option value="models">3D Models</option></select><select id="sort"><option value="relevance">Relevance / default</option><option value="popular">Most downloaded</option><option value="newest">Newest</option><option value="name">Name A–Z</option></select></div>
+<div class="tools"><input id="category" placeholder="Category contains…"><input id="tag" placeholder="Tag contains…"><button id="reload">Reload catalog</button></div>
+<div id="status">Loading Poly Haven catalog…</div><div id="grid" class="grid"></div>
+<p style="margin-top:24px">Powered by <a href="https://polyhaven.com" target="_blank" rel="noreferrer">Poly Haven</a>. Assets are CC0; API usage requires a clear Poly Haven credit. This browser fetches metadata live and does not store asset binaries.</p></main>
+<script>
+const API="https://api.polyhaven.com";let all={},results=[];
+const $=id=>document.getElementById(id);
+async function json(path){const r=await fetch(API+path,{headers:{"Accept":"application/json","User-Agent":"PolyHaven8KLibraryBrowser/1.0"}});if(!r.ok)throw Error("API "+r.status);const x=await r.json();return x.data??x}
+async function load(){ $("status").textContent="Fetching live catalog…";try{all=await json("/v2/assets?type="+$("type").value);filter()}catch(e){$("status").textContent="Could not load catalog: "+e.message+" — check network/API availability."}}
+function filter(){let q=$("q").value.toLowerCase(),cat=$("category").value.toLowerCase(),tag=$("tag").value.toLowerCase();
+results=Object.entries(all).filter(([id,a])=>{let hay=[id,a.name,a.description,...(a.tags||[])].join(" ").toLowerCase();return (!q||hay.includes(q))&&(!cat||String(a.category||"").toLowerCase().includes(cat))&&(!tag||(a.tags||[]).some(t=>t.toLowerCase().includes(tag)))});
+let s=$("sort").value;if(s==="popular")results.sort((a,b)=>(b[1].download_count||0)-(a[1].download_count||0));if(s==="newest")results.sort((a,b)=>(b[1].date_published||0)-(a[1].date_published||0));if(s==="name")results.sort((a,b)=>(a[1].name||a[0]).localeCompare(b[1].name||b[0]));
+$("status").textContent=results.length+" matching assets · "+Object.keys(all).length+" loaded from official catalog";render()}
+function render(){let grid=$("grid");grid.replaceChildren();for(let [id,a] of results){let card=document.createElement("article");card.className="card";let img=document.createElement("img");img.loading="lazy";img.alt=a.name||id;img.src=a.thumbnail_url||"";let sec=document.createElement("section"),h=document.createElement("h3");h.textContent=a.name||id;let desc=document.createElement("p");desc.textContent=(a.description||"").slice(0,180);let meta=document.createElement("div");meta.className="meta";meta.textContent=[a.category,a.download_count?Number(a.download_count).toLocaleString()+" downloads":"",a.date_published?new Date(a.date_published*1000).toLocaleDateString():""].filter(Boolean).join(" · ");let tags=document.createElement("div");tags.className="tags";tags.textContent=(a.tags||[]).slice(0,10).join(" · ");let link=document.createElement("a");link.href="https://polyhaven.com/a/"+encodeURIComponent(id);link.target="_blank";link.rel="noreferrer";link.textContent="Open on Poly Haven";sec.append(h,desc,meta,tags,link);card.append(img,sec);grid.append(card)}}
+["q","category","tag"].forEach(id=>$(id).addEventListener("input",filter));["type","sort"].forEach(id=>$(id).addEventListener("change",id==="type"?load:filter));$("reload").addEventListener("click",load);load();
+</script></body></html>
