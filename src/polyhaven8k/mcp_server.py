@@ -4,7 +4,8 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from .api import get_assets, get_files, get_asset_info, search_assets as api_search, get_taxonomy, get_categories, get_similar
 from .selection import select_files
-from .cli import download_asset as download_asset_cli, human_size, safe_name\nfrom .production import validate_scene_spec
+from .cli import download_asset as download_asset_cli, human_size, safe_name
+from .production import validate_scene_spec
 
 mcp = FastMCP("Poly Haven 8K Library")
 
