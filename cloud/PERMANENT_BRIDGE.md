@@ -27,6 +27,17 @@ The current Dockerfile downloads the official Linux x86_64 Blender build. The in
 7. Open https://YOUR_HOSTNAME/health.
 8. Add a Claude remote MCP connector at https://YOUR_HOSTNAME/mcp with header Authorization: Bearer YOUR_TOKEN. Read the token privately from .env; never send it to ChatGPT or commit it to GitHub.
 
+## Domain-free stable URL option (Tailscale Funnel)
+
+If you do not own a domain, use the separate Tailscale deployment instead of the Caddy/domain steps above:
+
+1. Follow [TAILSCALE_FUNNEL.md](TAILSCALE_FUNNEL.md).
+2. Use `docker-compose.tailscale.yml` and `sudo bash cloud/install-tailscale-funnel.sh`.
+3. Tailscale provides a stable `https://<machine>.<tailnet>.ts.net/mcp` address; no custom domain or inbound firewall ports are needed.
+4. Claude still needs the private bearer token from `.env`.
+
+This still requires an always-on cloud VM. Tailscale Funnel is a tunnel, not compute. See the official [Tailscale Funnel documentation](https://tailscale.com/docs/features/tailscale-funnel).
+
 ## Operations
 
 - Status: cd /opt/cloud-blender && docker compose ps
