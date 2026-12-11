@@ -83,7 +83,22 @@ def apply_character_pipeline(imported_objects,item):
         bpy.ops.object.mode_set(mode="POSE")
         bpy.ops.pose.rigify_generate()
         bpy.ops.object.mode_set(mode="OBJECT")
-        rig_obj=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE" and o.name!=metarig.name),rig_obj)
+        rig_obj=next((o for o in bpy.context.selected_objects if o.type=="ARMATURE" and o.name!=metarig.name),None)
+        if not rig_obj:
+            rig_obj=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE" and o.name!=metarig.name),None)
+        if not rig_obj: raise RuntimeError("Rigify generation did not produce a rig object.")
+        if rig_cfg.get("bind_meshes",True):
+            meshes=[o for o in imported_objects if o.type=="MESH"]
+            bpy.ops.object.select_all(action="DESELECT")
+            for mesh in meshes: mesh.select_set(True); mesh.parent=None
+            rig_obj.select_set(True); bpy.context.view_layer.objects.active=rig_obj
+            try: bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+            except Exception as exc: raise RuntimeError("Automatic skin weighting failed. Check mesh topology and metarig fit.") from exc
+    if rig_cfg.get("action_name"):
+        action=bpy.data.actions.get(rig_cfg["action_name"])
+        if not action: raise RuntimeError("Animation action not found: "+rig_cfg["action_name"])
+        if not rig_obj: raise RuntimeError("rig.action_name requested but imported model contains no armature.")
+        rig_obj.animation_data_create(); rig_obj.animation_data.action=action
     if rig_cfg.get("pose_keys"):
         if not rig_obj: raise RuntimeError("rig.pose_keys requested but imported model contains no armature.")
         bpy.context.view_layer.objects.active=rig_obj
@@ -109,7 +124,7 @@ def apply_character_pipeline(imported_objects,item):
         mapping=face_cfg.get("rhubarb_map",{"A":"viseme_A","B":"viseme_B","C":"viseme_C","D":"viseme_D","E":"viseme_E","F":"viseme_F","X":"viseme_rest"})
         fps=bpy.context.scene.render.fps; start=bpy.context.scene.frame_start
         for cue in cues:
-            shape_name=mapping.get(cue.get(" mouthShape",cue.get("mouthShape")))
+            shape_name=mapping.get(cue.get("mouthShape"))
             if not shape_name: continue
             first=start+round(float(cue["start"])*fps); last=start+round(float(cue["end"])*fps)
             weights={name:0.0 for name in mapping.values()}
