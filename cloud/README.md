@@ -22,7 +22,7 @@ Use the notebook in `notebooks/colab_blender_remote_mcp.ipynb`. It installs Blen
 - MCP URL ending in `/mcp`
 - Bearer token for the Claude connector
 
-The notebook is user-started and must remain running. Free Colab GPU access, quotas, and session duration are not guaranteed. If GPU is unavailable, use CPU or another cloud VM. The workspace is temporary unless files are downloaded/exported before the session ends.
+The notebook is user-started and must remain running. Free Colab GPU access, quotas, and session duration are not guaranteed. If GPU is unavailable, use CPU or another cloud VM. The notebook mounts Google Drive and stores the Blender workspace under `MyDrive/ZENITH-Blender/workspace`, so projects, renders, and downloaded assets can survive a Colab runtime ending. This preserves files only; it does **not** keep Blender/MCP online, and the temporary tunnel URL/token must be recreated for each new session. Approve the Drive mount prompt in Colab and keep notebook output (especially the bearer token) private.
 
 ## Claude connection
 
