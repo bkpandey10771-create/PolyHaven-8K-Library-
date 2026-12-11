@@ -4,16 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "polyhaven-8k-library"
-version = "1.0.0"
-description = "Browse and download Poly Haven HDRIs, textures, and models with 8K-first selection."
+version = "1.1.0"
+description = "Browse and download Poly Haven HDRIs, textures, and models with 8K-first selection and Claude MCP tools."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "PolyHaven-8K-Library contributors" }]
 dependencies = []
 
+[project.optional-dependencies]
+mcp = ["mcp>=1.9,<2"]
+
 [project.scripts]
 polyhaven = "polyhaven8k.cli:main"
+polyhaven-mcp = "polyhaven8k.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
