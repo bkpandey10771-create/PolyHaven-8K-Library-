@@ -66,10 +66,62 @@ def animate(obj,keys):
             if prop=="rotation": value=[math.radians(v) for v in value]
             setattr(obj,path,value); obj.keyframe_insert(data_path=path,frame=frame)
 
+def apply_character_pipeline(imported_objects,item):
+    """Animate an imported rig and facial shape keys; optionally generate a Rigify rig from a supplied metarig."""
+    rig_cfg=item.get("rig",{})
+    rig_obj=next((o for o in imported_objects if o.type=="ARMATURE"),None)
+    if rig_cfg.get("generate_rigify"):
+        try:
+            bpy.ops.preferences.addon_enable(module="rigify")
+        except Exception as exc:
+            raise RuntimeError("Rigify is unavailable in this Blender installation; enable the bundled Rigify add-on.") from exc
+        metarig_name=rig_cfg.get("metarig_object")
+        metarig=bpy.data.objects.get(metarig_name) if metarig_name else rig_obj
+        if not metarig or metarig.type!="ARMATURE":
+            raise RuntimeError("Rigify requires rig.metarig_object naming an imported Rigify human metarig armature.")
+        bpy.ops.object.select_all(action="DESELECT"); metarig.select_set(True); bpy.context.view_layer.objects.active=metarig
+        bpy.ops.object.mode_set(mode="POSE")
+        bpy.ops.pose.rigify_generate()
+        bpy.ops.object.mode_set(mode="OBJECT")
+        rig_obj=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE" and o.name!=metarig.name),rig_obj)
+    if rig_cfg.get("pose_keys"):
+        if not rig_obj: raise RuntimeError("rig.pose_keys requested but imported model contains no armature.")
+        bpy.context.view_layer.objects.active=rig_obj
+        for key in rig_cfg["pose_keys"]:
+            frame=int(key["frame"])
+            for bone_name,pose in key.get("bones",{}).items():
+                bone=rig_obj.pose.bones.get(bone_name)
+                if not bone: raise RuntimeError("Pose bone not found on rig: "+bone_name)
+                bone.rotation_mode="XYZ"
+                if "rotation" in pose:
+                    bone.rotation_euler=[math.radians(v) for v in pose["rotation"]]
+                    bone.keyframe_insert(data_path="rotation_euler",frame=frame)
+                if "location" in pose:
+                    bone.location=pose["location"]; bone.keyframe_insert(data_path="location",frame=frame)
+                if "scale" in pose:
+                    bone.scale=pose["scale"]; bone.keyframe_insert(data_path="scale",frame=frame)
+    face_cfg=item.get("face",{})
+    for key in face_cfg.get("visemes",[]):
+        frame=int(key["frame"])
+        for mesh in (o for o in imported_objects if o.type=="MESH" and o.data.shape_keys):
+            blocks=mesh.data.shape_keys.key_blocks
+            for name,value in key.get("weights",{}).items():
+                shape=blocks.get(name)
+                if not shape: raise RuntimeError("Facial shape key not found: "+name)
+                shape.value=float(value); shape.keyframe_insert(data_path="value",frame=frame)
+
+def smooth_animation_curves():
+    for action in bpy.data.actions:
+        for curve in getattr(action,"fcurves",[]):
+            for point in curve.keyframe_points:
+                point.interpolation="BEZIER"
+                point.handle_left_type="AUTO_CLAMPED"; point.handle_right_type="AUTO_CLAMPED"
+
 def add_object(item):
     if item.get("model_path"):
         objects=import_model(item["model_path"])
         if not objects: raise RuntimeError("Model import produced no objects: "+item["model_path"])
+        apply_character_pipeline(objects,item)
         root=bpy.data.objects.new(item.get("name","Imported Asset")+" Root",None)
         bpy.context.scene.collection.objects.link(root)
         for obj in objects:
@@ -162,6 +214,14 @@ def build(spec,device):
         data=bpy.data.lights.new("Production Key","AREA"); light=bpy.data.objects.new("Production Key",data); scene.collection.objects.link(light)
         light.location=lighting.get("key_location",[4,-4,6]); data.energy=float(lighting.get("key_energy",900)); data.shape="DISK"; data.size=float(lighting.get("key_size",5))
         light.rotation_euler=(Vector([0,0,0])-light.location).to_track_quat("-Z","Y").to_euler()
+    if cam.get("dof",{}).get("enabled"):
+        camera.data.dof.use_dof=True
+        focus=bpy.data.objects.get(cam["dof"].get("focus_object",""))
+        if focus: camera.data.dof.focus_object=focus
+        camera.data.dof.aperture_fstop=float(cam["dof"].get("fstop",2.8))
+    if render.get("motion_blur",False) and hasattr(scene.render,"use_motion_blur"):
+        scene.render.use_motion_blur=True
+    smooth_animation_curves()
     scene.frame_set(scene.frame_start)
     output=render.get("output","//renders/final_video")
     output_path=os.path.abspath(output) if not output.startswith("//") else bpy.path.abspath(output)
