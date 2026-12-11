@@ -85,4 +85,4 @@ def get_categories(asset_type: str = "all") -> dict[str, Any]:
 def get_similar(asset_id: str, limit: int = 20) -> Any:
     if not 1 <= limit <= 100: raise ValueError("limit must be 1..100")
     safe_id = urllib.parse.quote(asset_id, safe="")
-    return get_json(f"/v2/similar/{safe_id}", {"limit": str(limit)})
+    return get_json(f"/v2/similar/{safe_id}", {"num": str(min(limit, 50))})
