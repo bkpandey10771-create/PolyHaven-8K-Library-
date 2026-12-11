@@ -1,0 +1,32 @@
+# Cloud Blender MCP
+
+This runs a real Blender executable in a cloud VM/Colab session and exposes it as an authenticated remote MCP server. It does **not** install Blender on the user's phone, PC, or laptop.
+
+## What Claude can control
+
+The remote MCP tools expose the full Blender Python API and operator registry, rather than pretending a finite list can contain every Blender feature:
+- `execute_blender_python`: full `bpy` API for modeling, sculpting, mesh editing, UVs, materials, shader nodes, geometry nodes, rigging, animation, constraints, drivers, particles, physics, cloth, hair/curves, simulations, cameras, lighting, compositing, rendering, import/export, and add-ons available in that Blender build.
+- `run_blender_operator`: call Blender operators by identifier.
+- `list_blender_operators`: discover installed operators.
+- `inspect_blender_scene`, `get_blender_capabilities`, `save_blender_project`, `render_blender_scene`, `list_blender_workspace`.
+
+Not every feature is enabled in every Blender build. Some add-ons/assets must be installed, and some workflows need compatible hardware or external dependencies.
+
+## Security
+
+The MCP endpoint is protected by a bearer token. Keep it private; it grants Python execution inside the cloud Blender workspace. Never commit the token, publish it in chat, or place it in the repository. Use a fresh random token for each runtime. Stop the tunnel and runtime when finished.
+
+## Runtime
+
+Use the notebook in `notebooks/colab_blender_remote_mcp.ipynb`. It installs Blender **inside the temporary cloud VM**, starts the MCP server and a Cloudflare quick tunnel, and prints:
+- MCP URL ending in `/mcp`
+- Bearer token for the Claude connector
+
+The notebook is user-started and must remain running. Free Colab GPU access, quotas, and session duration are not guaranteed. If GPU is unavailable, use CPU or another cloud VM. The workspace is temporary unless files are downloaded/exported before the session ends.
+
+## Claude connection
+
+In Claude's custom remote MCP connector, use the notebook's HTTPS MCP URL and add the HTTP header:
+`Authorization: Bearer YOUR_RUNTIME_TOKEN`.
+
+This is a remote server connection, not a repository upload. Uploading this repository to Claude alone cannot start or host Blender. The cloud runtime must be running and reachable.
