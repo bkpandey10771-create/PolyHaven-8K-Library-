@@ -46,10 +46,20 @@ jobs:
           PY
       - name: Render scene on CPU
         env:
-          SCENE_FILE: ${{ inputs.scene_file || 'production/scene.template.json' }}
+          SCENE_FILE: ${{ inputs.scene_file || 'production/render-smoke.json' }}
         run: |
           mkdir -p renders
           blender --background --python blender_scripts/build_video_scene.py -- --spec "$SCENE_FILE" --device CPU
+      - name: Exercise sound design and editing pipeline
+        run: |
+          mkdir -p audio captions
+          ffmpeg -y -f lavfi -i sine=frequency=440:duration=1 -ac 2 audio/voiceover.wav
+          ffmpeg -y -f lavfi -i sine=frequency=220:duration=1 -ac 2 audio/music.wav
+          ffmpeg -y -f lavfi -i sine=frequency=880:duration=0.25 -ac 2 audio/impact.wav
+          printf '1\\n00:00:00,000 --> 00:00:00,800\\nRender smoke test\\n' > captions/smoke.srt
+          python blender_scripts/edit_video.py --spec production/edit-smoke.json
+          ffprobe -v error -show_entries stream=codec_type -of csv=p=0 renders/final_edited.mp4 | grep -q video
+          ffprobe -v error -show_entries stream=codec_type -of csv=p=0 renders/final_edited.mp4 | grep -q audio
       - uses: actions/upload-artifact@v4
         with:
           name: blender-cpu-render
