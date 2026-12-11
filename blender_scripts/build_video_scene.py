@@ -124,7 +124,11 @@ def build(spec,device):
     width,height=settings.get("resolution",[1920,1080])
     scene.render.resolution_x=width; scene.render.resolution_y=height
     scene.render.resolution_percentage=int(render.get("resolution_percentage",100))
-    scene.render.image_settings.file_format="FFMPEG"; scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"
+    # Blender 5.0 gates output formats by media_type; set VIDEO before FFMPEG.
+    if hasattr(scene.render.image_settings,"media_type"):
+        scene.render.image_settings.media_type="VIDEO"
+    scene.render.image_settings.file_format="FFMPEG"
+    scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"
     scene.render.ffmpeg.constant_rate_factor=render.get("quality","HIGH")
     scene.render.ffmpeg.ffmpeg_preset=render.get("ffmpeg_preset","GOOD")
     scene.render.image_settings.color_mode="RGB"; scene.render.film_transparent=False
