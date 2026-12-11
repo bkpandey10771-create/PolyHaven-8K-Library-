@@ -98,8 +98,14 @@ def set_cycles_device(device):
     if device=="GPU":
         prefs=bpy.context.preferences.addons.get("cycles")
         if not prefs: raise RuntimeError("Cycles preferences unavailable; cannot enable GPU.")
+        available_types={d.type for d in prefs.preferences.devices}
+        for backend in ("OPTIX","CUDA","HIP","ONEAPI","METAL"):
+            if backend in available_types:
+                try: prefs.preferences.compute_device_type=backend
+                except Exception: continue
+                break
         prefs.preferences.get_devices()
-        devices=[d for group in prefs.preferences.devices for d in group]
+        devices=list(prefs.preferences.devices)
         gpu=[d for d in devices if d.type!="CPU"]
         if not gpu: raise RuntimeError("No supported Cycles GPU device detected. Retry with --device CPU.")
         for d in devices: d.use=(d.type!="CPU")
@@ -154,12 +160,14 @@ def build(spec,device):
         light.rotation_euler=(Vector([0,0,0])-light.location).to_track_quat("-Z","Y").to_euler()
     scene.frame_set(scene.frame_start)
     output=render.get("output","//renders/final_video")
-    scene.render.filepath=os.path.abspath(output) if not output.startswith("//") else output
-    output_path=bpy.path.abspath(scene.render.filepath)
+    output_path=os.path.abspath(output) if not output.startswith("//") else bpy.path.abspath(output)
+    scene.render.filepath=output_path
     os.makedirs(os.path.dirname(output_path) or ".",exist_ok=True)
     if render.get("save_blend",True):
         blend=render.get("blend_output","//production_scene.blend")
-        bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath(blend))
+        blend_path=os.path.abspath(blend) if not blend.startswith("//") else bpy.path.abspath(blend)
+        os.makedirs(os.path.dirname(blend_path) or ".",exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     print("RENDER_CONFIG",json.dumps({"engine":requested,"device":device,"fps":scene.render.fps,"frames":scene.frame_end-scene.frame_start+1,"resolution":[width,height],"output":output_path}))
     bpy.ops.render.render(animation=True)
     if not os.path.isfile(output_path): raise RuntimeError("Blender finished without creating the expected video: "+output_path)
