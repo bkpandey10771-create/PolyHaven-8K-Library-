@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polyhaven-8k-library"
+version = "1.0.0"
+description = "Browse and download Poly Haven HDRIs, textures, and models with 8K-first selection."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "PolyHaven-8K-Library contributors" }]
+dependencies = []
+
+[project.scripts]
+polyhaven = "polyhaven8k.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
