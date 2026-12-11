@@ -14,7 +14,7 @@ on:
       scene_file:
         description: Scene JSON path in the repository
         required: true
-        default: production/scene.template.json
+        default: production/render-smoke.json
 
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
           python - <<'PY'
           import json
           from polyhaven8k.production import validate_scene_spec
-          p='production/scene.template.json'
+          p='production/render-smoke.json'
           result=validate_scene_spec(json.load(open(p)))
           print(json.dumps(result, indent=2))
           assert result['valid'], result['errors']
