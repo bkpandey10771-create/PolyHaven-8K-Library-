@@ -34,3 +34,5 @@ This is a remote server connection, not a repository upload. Uploading this repo
 The same remote endpoint also exposes Poly Haven search/inspect/download/taxonomy tools (prefixed `polyhaven_`) and `validate_video_scene_plan`, so Claude can find/download environment maps, textures and models into the cloud workspace before importing them into Blender. Downloads are still on-demand from the official API; the repo does not contain the complete Poly Haven binary library.
 
 The Colab runtime downloads the official Blender 5.2.5 LTS Linux binary into the temporary VM (not the user's device). The MCP endpoint also has `write_workspace_file` and `read_workspace_file_chunk` for transferring user assets and rendered outputs in bounded base64 chunks (4 MiB upload / 2 MiB download per call). Keep paths workspace-relative.
+
+Add-on support includes `list_blender_addons` and `enable_blender_addon` for modules already installed in the cloud Blender build. The runtime does not magically include every third-party add-on; installing an add-on may require a compatible package, extension repository access, licensing, or extra dependencies.
