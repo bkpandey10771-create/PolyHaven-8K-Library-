@@ -1,0 +1,7 @@
+{
+    email {${ACME_EMAIL}}
+}
+{${MCP_DOMAIN}} {
+    encode zstd gzip
+    reverse_proxy blender-mcp:8000
+}
