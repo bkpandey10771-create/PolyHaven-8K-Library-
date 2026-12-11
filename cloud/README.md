@@ -24,6 +24,10 @@ Use the notebook in `notebooks/colab_blender_remote_mcp.ipynb`. It installs Blen
 
 The notebook is user-started and must remain running. Free Colab GPU access, quotas, and session duration are not guaranteed. If GPU is unavailable, use CPU or another cloud VM. The notebook mounts Google Drive and stores the Blender workspace under `MyDrive/ZENITH-Blender/workspace`, so projects, renders, and downloaded assets can survive a Colab runtime ending. This preserves files only; it does **not** keep Blender/MCP online, and the temporary tunnel URL/token must be recreated for each new session. Approve the Drive mount prompt in Colab and keep notebook output (especially the bearer token) private.
 
+## Free Android setup
+
+For the no-card Colab test path, follow [FREE_ANDROID_SETUP.md](FREE_ANDROID_SETUP.md). It opens the existing Android-friendly notebook, mounts Google Drive for persistent project files, and explains how to connect Claude. The compute session and tunnel remain temporary.
+
 ## Claude connection
 
 For the complete persistent-host deployment, Claude connector setup, authentication header, first test, and troubleshooting steps, see [CLAUDE_CONNECT.md](CLAUDE_CONNECT.md).
