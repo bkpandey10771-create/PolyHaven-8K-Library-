@@ -72,7 +72,7 @@ def run(spec):
         mix=[f"[{label}]" for kind,label in audio_labels]
     if mix:
         filters.append("".join(mix)+f"amix=inputs={len(mix)}:duration=longest:dropout_transition=2,loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
-    cmd+=["-filter_complex",";".join(filters),"-map","[vout]"]
+    cmd+=["-filter_complex",";".join(filters),"-map","[vout]","-shortest"]
     if mix: cmd+=["-map","[aout]","-c:a","aac","-b:a","192k"]
     else: cmd+=["-an"]
     cmd+=["-c:v","libx264","-preset",spec.get("preset","medium"),"-crf",str(spec.get("crf",18)),"-pix_fmt","yuv420p","-movflags","+faststart",output]
