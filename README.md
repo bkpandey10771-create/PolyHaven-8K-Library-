@@ -42,7 +42,7 @@ Install `blender_addon/polyhaven_workflow_tools.py` from Blender Preferences →
 ## Claude MCP
 See [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md). This repository supplies a local stdio MCP server. Claude.ai/mobile custom connectors require a separately deployed remote HTTPS MCP endpoint; this repo is not hosted as a remote service yet.
 
-## Important limits
+## Video production notes\n\nSee [docs/AI_VIDEO_WORKFLOW.md](docs/AI_VIDEO_WORKFLOW.md), [character template](production/character.template.json), and [edit template](production/edit.template.json). Rigify requires a fitted metarig; lip sync requires facial shape keys and external Rhubarb timing output. GitHub Actions tests CPU rendering. GPU rendering requires a separately provisioned self-hosted GPU runner; this repository does not host a GPU.\n\n## Important limits
 - This repository does not contain all Poly Haven binary files. It queries the official API and downloads selected files on demand.
 - Not every asset has an 8K version. For models, 8K describes texture maps, not mesh polygon count.
 - Public early-access metadata is visible; early-access file URLs require an eligible API key. Staging assets are not listed by the public API.
