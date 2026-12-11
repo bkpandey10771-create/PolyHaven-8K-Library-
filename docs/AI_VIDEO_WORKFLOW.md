@@ -29,3 +29,6 @@ For GPU rendering, the repository includes [a Colab GPU notebook](../notebooks/c
 - Complex character topology, facial shape-key creation, fitting the metarig, weight painting, mocap, cloth/hair simulation, advanced compositing, bespoke sound design and editorial judgement still need suitable assets, dedicated tools and human/AI iteration.
 - CPU GitHub Actions rendering is a smoke test, not a free production render farm; long 4K/60 FPS projects may exceed runtime/storage limits. GPU requires your own compatible runner or a paid compute provider.
 - Keep Poly Haven attribution visible in the project/video description: **Powered by Poly Haven**.
+
+## Operate Blender remotely from Claude
+For Android/PC/laptop without a local Blender install, use the authenticated cloud MCP runtime described in [cloud/README.md](../cloud/README.md) and the [Colab notebook](https://colab.research.google.com/github/bkpandey10771-create/PolyHaven-8K-Library-/blob/main/notebooks/colab_blender_remote_mcp.ipynb). Claude can then call the full Blender Python API remotely, inspect scenes, discover operators, edit, save and render. The cloud VM—not the user's device—runs Blender. The notebook session must stay active; GPU is conditional and free sessions can disconnect. Download/export outputs before the session ends. A repo upload alone is not a running Blender service.
