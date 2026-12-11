@@ -1,0 +1,240 @@
+"""Authenticated remote MCP gateway for a cloud-hosted Blender executable.
+
+This server is intended for a private Colab/VM runtime. Protect it with a long random
+bearer token. execute_blender_python is intentionally powerful: anyone with the token
+can run Python inside the isolated Blender workspace.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+
+BLENDER = os.environ.get("BLENDER_EXECUTABLE", "blender")
+WORKSPACE = Path(os.environ.get("BLENDER_WORKSPACE", "/content/blender-workspace")).resolve()
+TOKEN = os.environ.get("BLENDER_MCP_TOKEN", "")
+HOST = os.environ.get("MCP_HOST", "0.0.0.0")
+PORT = int(os.environ.get("MCP_PORT", "8000"))
+TIMEOUT = int(os.environ.get("BLENDER_TOOL_TIMEOUT", "900"))
+BLEND_FILE = WORKSPACE / "current.blend"
+WORKSPACE.mkdir(parents=True, exist_ok=True)
+
+if len(TOKEN) < 32:
+    raise RuntimeError("Set BLENDER_MCP_TOKEN to a random secret of at least 32 characters.")
+
+mcp = FastMCP("Cloud Blender Control", instructions=(
+    "You control a real Blender process in a remote cloud workspace. "
+    "Use inspect_blender_scene before editing. Use execute_blender_python for any bpy API "
+    "capability, including modeling, sculpting, materials, nodes, rigging, animation, "
+    "geometry nodes, simulations, compositing, UVs, cameras, lights and rendering. "
+    "The current .blend is persisted after successful edits. Render output is saved in workspace."
+))
+
+class TokenMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        if request.url.path.rstrip("/") == "/mcp":
+            supplied = request.headers.get("authorization", "")
+            if supplied != f"Bearer {TOKEN}":
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+        return await call_next(request)
+
+def _run_blender(code: str, timeout: int | None = None) -> dict[str, Any]:
+    script = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".py", encoding="utf-8", delete=False,
+                                         dir=str(WORKSPACE)) as handle:
+            script = Path(handle.name)
+            handle.write("import bpy, json, os, math, mathutils, pathlib, traceback\n")
+            handle.write(f"workspace = pathlib.Path({str(WORKSPACE)!r})\n")
+            handle.write(f"blend_file = pathlib.Path({str(BLEND_FILE)!r})\n")
+            if BLEND_FILE.exists():
+                handle.write(f"bpy.ops.wm.open_mainfile(filepath={str(BLEND_FILE)!r})\n")
+            handle.write("\ntry:\n")
+            handle.write("\n".join("    " + line for line in code.splitlines()))
+            handle.write("\nexcept Exception:\n    traceback.print_exc()\n    raise\n")
+        cmd = [BLENDER, "--background"]
+        if BLEND_FILE.exists():
+            cmd.append(str(BLEND_FILE))
+        cmd += ["--python", str(script)]
+        proc = subprocess.run(cmd, cwd=str(WORKSPACE), text=True, capture_output=True,
+                              timeout=timeout or TIMEOUT)
+        output = (proc.stdout + "\n" + proc.stderr)[-24000:]
+        if proc.returncode != 0:
+            return {"ok": False, "return_code": proc.returncode, "log": output}
+        return {"ok": True, "log": output, "blend_file": str(BLEND_FILE) if BLEND_FILE.exists() else None}
+    except subprocess.TimeoutExpired as exc:
+        return {"ok": False, "error": f"Blender timed out after {exc.timeout} seconds."}
+    except FileNotFoundError:
+        return {"ok": False, "error": f"Blender executable not found: {BLENDER}"}
+    finally:
+        if script:
+            script.unlink(missing_ok=True)
+
+@mcp.tool()
+def inspect_blender_scene() -> dict[str, Any]:
+    """Inspect current scene, objects, materials, cameras, render settings and active frame."""
+    code = """
+scene = bpy.context.scene
+result = {
+  "scene": scene.name, "frame": scene.frame_current,
+  "frame_range": [scene.frame_start, scene.frame_end], "fps": scene.render.fps,
+  "resolution": [scene.render.resolution_x, scene.render.resolution_y],
+  "engine": scene.render.engine,
+  "objects": [{"name": o.name, "type": o.type, "location": list(o.location),
+               "dimensions": list(o.dimensions), "visible": o.visible_get()} for o in scene.objects],
+  "materials": [m.name for m in bpy.data.materials],
+  "cameras": [o.name for o in scene.objects if o.type == "CAMERA"],
+  "world": scene.world.name if scene.world else None
+}
+print("BLENDER_RESULT=" + json.dumps(result))
+"""
+    return _run_blender(code)
+
+@mcp.tool()
+def execute_blender_python(code: str, save: bool = True, timeout_seconds: int = 900) -> dict[str, Any]:
+    """Run Blender Python API code in the cloud. Full bpy API access; edits persist when save=true.
+
+    Available globals: bpy, math, mathutils, pathlib, os, json, workspace, blend_file.
+    Example: obj=bpy.context.active_object; obj.name='Hero'; obj.location.x=2
+    """
+    if not code.strip():
+        return {"ok": False, "error": "Code is empty."}
+    if len(code) > 60000:
+        return {"ok": False, "error": "Code exceeds 60,000 characters."}
+    tail = "\nif " + repr(bool(save)) + ":\n    bpy.ops.wm.save_as_mainfile(filepath=str(blend_file))\n"
+    return _run_blender(code + tail, max(30, min(int(timeout_seconds), TIMEOUT)))
+
+@mcp.tool()
+def run_blender_operator(operator: str, arguments: dict[str, Any] | None = None,
+                          save: bool = True) -> dict[str, Any]:
+    """Run a Blender bpy.ops operator, e.g. mesh.primitive_cube_add or object.shade_smooth."""
+    if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*\.[a-zA-Z_][a-zA-Z0-9_]*", operator):
+        return {"ok": False, "error": "Operator must use category.operator format."}
+    category, name = operator.split(".", 1)
+    args = json.dumps(arguments or {})
+    code = f"""
+op = getattr(getattr(bpy.ops, {category!r}), {name!r})
+result = op(**json.loads({args!r}))
+print("BLENDER_OPERATOR_RESULT=" + json.dumps(sorted(result)))
+if {bool(save)!r}: bpy.ops.wm.save_as_mainfile(filepath=str(blend_file))
+"""
+    return _run_blender(code)
+
+@mcp.tool()
+def list_blender_operators(category: str = "", search: str = "", limit: int = 250) -> dict[str, Any]:
+    """Discover Blender operators by category and optional name search; use before unfamiliar ops."""
+    if category and not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", category):
+        return {"ok": False, "error": "Invalid category."}
+    code = f"""
+cats = [({category!r}, getattr(bpy.ops, {category!r}, None))] if {bool(category)!r} else [
+ (n, getattr(bpy.ops,n)) for n in dir(bpy.ops) if not n.startswith("_")]
+items=[]
+for cat, group in cats:
+ if group is None: continue
+ for op in dir(group):
+  if op.startswith("_"): continue
+  full=cat+"."+op
+  if {search.lower()!r} in full.lower(): items.append(full)
+items=sorted(items)[:{max(1,min(int(limit),1000))}]
+print("BLENDER_RESULT="+json.dumps({{"count":len(items),"operators":items}}))
+"""
+    return _run_blender(code)
+
+@mcp.tool()
+def save_blender_project(filename: str = "project.blend") -> dict[str, Any]:
+    """Save the current Blender file under a workspace-relative filename."""
+    safe = Path(filename)
+    if safe.is_absolute() or ".." in safe.parts or safe.suffix.lower() != ".blend":
+        return {"ok": False, "error": "Use a workspace-relative .blend filename without '..'."}
+    target = (WORKSPACE / safe).resolve()
+    if WORKSPACE not in target.parents:
+        return {"ok": False, "error": "Path escapes workspace."}
+    return _run_blender(f"bpy.ops.wm.save_as_mainfile(filepath={str(target)!r})")
+
+@mcp.tool()
+def render_blender_scene(animation: bool = False, frame: int = 1,
+                         output_path: str = "//renders/cloud_render",
+                         engine: str = "", device: str = "CPU",
+                         resolution_percent: int = 100) -> dict[str, Any]:
+    """Render still or animation. GPU requires a supported GPU driver/runtime; CPU is fallback."""
+    if device.upper() not in {"CPU", "GPU"}:
+        return {"ok": False, "error": "device must be CPU or GPU"}
+    if not 1 <= resolution_percent <= 100:
+        return {"ok": False, "error": "resolution_percent must be 1..100"}
+    code = f"""
+scene=bpy.context.scene
+if {engine!r}: scene.render.engine={engine!r}
+scene.render.resolution_percentage={int(resolution_percent)}
+scene.render.filepath={output_path!r}
+if scene.render.engine == "CYCLES":
+ scene.cycles.device={device.upper()!r}
+ if {device.upper()!r} == "GPU":
+  prefs=bpy.context.preferences.addons.get("cycles")
+  if not prefs: raise RuntimeError("Cycles preferences unavailable")
+  found=False
+  for backend in ("OPTIX","CUDA","HIP","ONEAPI","METAL"):
+   try:
+    prefs.preferences.compute_device_type=backend
+    prefs.preferences.get_devices()
+    devs=list(prefs.preferences.devices)
+    if any(d.type != "CPU" for d in devs):
+     for d in devs: d.use=(d.type != "CPU")
+     found=True
+     break
+   except Exception: pass
+  if not found: raise RuntimeError("No supported GPU detected; retry with CPU.")
+if {bool(animation)!r}:
+ bpy.ops.render.render(animation=True)
+else:
+ scene.frame_set({int(frame)})
+ bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(blend_file))
+print("RENDER_OUTPUT="+scene.render.filepath)
+"""
+    return _run_blender(code, TIMEOUT)
+
+@mcp.tool()
+def list_blender_workspace() -> dict[str, Any]:
+    """List files available in the cloud Blender workspace."""
+    items=[]
+    for p in sorted(WORKSPACE.rglob("*")):
+        if p.is_file() and len(items)<1000:
+            items.append({"path":str(p.relative_to(WORKSPACE)),"size_bytes":p.stat().st_size})
+    return {"workspace":str(WORKSPACE),"files":items}
+
+@mcp.tool()
+def get_blender_capabilities() -> dict[str, Any]:
+    """Return Blender version, enabled render engines, devices and available add-ons."""
+    code = """
+scene=bpy.context.scene
+cycles=bpy.context.preferences.addons.get("cycles")
+devices=[]
+if cycles:
+ try:
+  cycles.preferences.get_devices()
+  devices=[{"name":d.name,"type":d.type} for d in cycles.preferences.devices]
+ except Exception: pass
+result={"version":bpy.app.version_string,"background":bpy.app.background,
+ "engines":[e.identifier for e in scene.render.bl_rna.properties["engine"].enum_items],
+ "cycles_devices":devices,"addons":sorted(bpy.context.preferences.addons.keys())}
+print("BLENDER_RESULT="+json.dumps(result))
+"""
+    return _run_blender(code)
+
+def main() -> None:
+    app = mcp.streamable_http_app()
+    app.add_middleware(TokenMiddleware)
+    import uvicorn
+    uvicorn.run(app, host=HOST, port=PORT, log_level="info")
+
+if __name__ == "__main__":
+    main()
