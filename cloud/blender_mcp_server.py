@@ -228,6 +228,43 @@ def list_blender_workspace() -> dict[str, Any]:
     return {"workspace":str(WORKSPACE),"files":items}
 
 
+
+@mcp.tool()
+def list_blender_addons(search: str = "", limit: int = 300) -> dict[str, Any]:
+    """List add-ons available in this Blender installation and show which are enabled."""
+    code = f"""
+import addon_utils
+needle={search.lower()!r}
+modules=[]
+for mod in addon_utils.modules():
+ name=getattr(mod,"__name__","")
+ if needle and needle not in name.lower() and needle not in str(getattr(mod,"bl_info",{{}}).get("name","")).lower():
+  continue
+ info=getattr(mod,"bl_info",{{}})
+ modules.append({{"module":name,"name":info.get("name",name),"version":info.get("version"),
+                 "enabled":bool(addon_utils.check(name)[1])}})
+modules=sorted(modules,key=lambda x:x["name"].lower())[:{max(1,min(int(limit),1000))}]
+print("BLENDER_RESULT="+json.dumps({{"count":len(modules),"addons":modules}}))
+"""
+    return _run_blender(code)
+
+
+@mcp.tool()
+def enable_blender_addon(module: str, enable: bool = True) -> dict[str, Any]:
+    """Enable or disable an add-on already present in this Blender installation."""
+    if not re.fullmatch(r"[A-Za-z0-9_.]+", module):
+        return {"ok": False, "error": "Invalid add-on module name."}
+    code = f"""
+import addon_utils
+if {bool(enable)!r}:
+ addon_utils.enable({module!r}, default_set=True, persistent=True)
+else:
+ addon_utils.disable({module!r}, default_set=True)
+bpy.ops.wm.save_userpref()
+print("BLENDER_ADDON_RESULT="+json.dumps({{"module":{module!r},"enabled":{bool(enable)!r}}}))
+"""
+    return _run_blender(code)
+
 @mcp.tool()
 def write_workspace_file(path: str, content_base64: str, append: bool = False) -> dict[str, Any]:
     """Upload a file chunk into the cloud workspace using base64. Use append=true for later chunks."""
