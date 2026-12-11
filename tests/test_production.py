@@ -15,6 +15,14 @@ class ProductionSpecTests(unittest.TestCase):
     def test_rejects_bad_animation_frame(self):
         result=validate_scene_spec({"objects":[{"animation":[{"frame":"ten"}]}]})
         self.assertFalse(result["valid"])
+    def test_character_rig_and_face_plan(self):
+        result=validate_scene_spec({"scene":{"frames":90},"objects":[{"model_path":"hero.glb",
+            "rig":{"pose_keys":[{"frame":1,"bones":{"spine":{"rotation":[0,0,0]}}}]},
+            "face":{"rhubarb_json":"mouth.json"}}]})
+        self.assertTrue(result["valid"],result["errors"])
+    def test_rejects_bad_face_plan(self):
+        result=validate_scene_spec({"objects":[{"face":{"visemes":"not-a-list"}}]})
+        self.assertFalse(result["valid"])
     def test_non_object(self):
         self.assertFalse(validate_scene_spec([])["valid"])
 
