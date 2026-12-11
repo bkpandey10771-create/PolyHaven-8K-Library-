@@ -1,0 +1,11 @@
+{
+  "scene": {"engine":"BLENDER_EEVEE_NEXT","fps":12,"frames":12,"resolution":[640,360]},
+  "camera":{"location":[5,-7,4],"target":[0,0,0],"lens":50},
+  "lighting":{"add_key_light":true,"key_energy":700,"key_size":4},
+  "objects":[
+    {"name":"Animated Test Sphere","primitive":"sphere","location":[0,0,0],"scale":[1,1,1],
+     "material":{"base_color":[0.08,0.35,0.8,1],"metallic":0.15,"roughness":0.28},
+     "animation":[{"frame":1,"location":[-1.5,0,0]},{"frame":12,"location":[1.5,0,0]}]}
+  ],
+  "render":{"output":"//renders/smoke_test","blend_output":"//renders/smoke_test.blend","save_blend":true,"resolution_percentage":100,"device":"CPU","quality":"MEDIUM","samples":16,"denoise":true}
+}
