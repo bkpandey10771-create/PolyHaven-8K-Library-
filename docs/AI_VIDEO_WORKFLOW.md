@@ -1,30 +1,24 @@
-# Claude AI 3D Video Production Workflow
+# Claude AI 3D video production
 
-This repository now includes a portable scene-plan validator and a Blender background-render script. Claude authors a JSON scene plan; the Poly Haven MCP tools discover/download the required released assets; Blender consumes the local asset paths and builds/renders the scene.
+## What the models do
+Claude Haiku, Sonnet and Opus are interchangeable creative/planning agents, not video render engines. Use the same repository instructions and scene-plan schema with any of them. Opus may be used for detailed story and shot planning; Sonnet/Haiku can produce or revise plans more quickly. The actual image sequence and MP4 are rendered by Blender.
 
-## Production loop
-1. Ask Claude for the storyboard, shot list, art direction, camera plan, object list, animation beats, lighting mood, and output format.
-2. Claude searches Poly Haven via `search_assets`, inspects candidates via `inspect_asset`, and downloads only approved HDRIs/textures/models via `download_asset`.
-3. Claude writes a scene plan based on `production/scene.template.json`; all HDRI and texture paths must point to files actually downloaded in the Blender runtime.
-4. Validate the JSON with `validate_scene_spec` MCP tool.
-5. Run Blender where it is installed: `blender -b --python blender_scripts/build_video_scene.py -- --spec /path/to/scene.json`.
-6. Review the render, fix scene/material/camera issues, and render again.
+## End-to-end workflow
+1. Ask Claude to create a complete storyboard, shot list, art direction, camera plan, animation beats, sound/editing plan and output spec.
+2. Search Poly Haven with MCP, inspect candidate HDRIs/textures/models and download the selected files into storage visible to Blender.
+3. Author a scene JSON using `production/scene.template.json`; use `model_path` for downloaded GLB/GLTF/FBX/OBJ/STL models or a supported primitive.
+4. Call `validate_video_scene_plan` before running Blender.
+5. Run `blender -b --python blender_scripts/build_video_scene.py -- --spec scene.json --device CPU` or use `--device GPU` on a machine with a supported Cycles GPU.
+6. Inspect the resulting MP4 and .blend, revise the shot, and render again.
 
-## Current builder capabilities
-- Creates primitive mesh objects (cube, sphere, plane, cylinder, cone, torus).
-- Creates Principled BSDF materials with base color, roughness, metallic and normal maps.
-- Applies a local HDRI to World lighting and reflections, plus optional area key light.
-- Creates a camera and keyframed location/rotation/scale animation.
-- Configures resolution, FPS, frame range, Eevee Next or Cycles, AgX, and H.264 MP4 output.
-- Saves a .blend project and renders an animation.
+## Rendering from GitHub Actions
+The **Blender render test and on-demand video render** workflow runs a real headless Blender render on GitHub-hosted CPU runners when pushed or manually dispatched with `compute=cpu`. The output MP4 and .blend are uploaded as a short-lived Actions artifact.
 
-## Current limits — do not overclaim
-- The builder does not generate sophisticated characters, rigging, lip-sync, cloth/hair simulation, motion capture, automatic story understanding, or production-grade camera tracking.
-- It does not run Blender in this GitHub repository or in Claude.ai. Blender must be installed on a reachable machine/runner with adequate CPU/GPU, memory, and disk.
-- This is not yet a hosted render farm or a remote MCP endpoint. Android alone cannot run Blender background rendering.
-- The current builder makes a new 3D scene; it does not automatically composite a tracked 3D object into arbitrary existing footage.
-- HDRI and texture paths must be local paths accessible to the Blender process. The asset downloader and render runtime must share storage or transfer files explicitly.
-- Render performance depends on hardware. 4K/60 FPS is a target configuration, not a guarantee on free cloud resources.
+For GPU rendering, manually dispatch with `compute=gpu`. This requires a repository-owned/self-hosted GitHub Actions runner registered with all labels `self-hosted, linux, blender, gpu`, Blender installed, and a working supported GPU driver. GitHub-hosted runners do not promise a GPU. This repo does not provision a GPU server or pay for cloud compute.
 
-## Scene plan
-Use `production/scene.template.json` as the starting point. Validate it before rendering. For complex productions, author one scene plan per shot and render shots separately.
+## Quality and limitations
+- The builder creates mesh primitives and imports local GLB/GLTF/FBX/OBJ/STL models; it supports PBR basecolor/roughness/metallic/normal maps, HDRI world lighting, key light, camera transforms/keyframes, Eevee/Cycles and H.264 MP4.
+- Cycles supports explicit CPU/GPU selection, sample count and denoising. GPU mode fails clearly if Blender detects no supported GPU; retry with CPU.
+- It is a programmable Blender scene pipeline, not a text-to-video diffusion model and not a one-click clone of the output quality of a human-directed Opus workflow. Complex character rigging, lip-sync, facial acting, cloth/hair, mocap, advanced compositing, sound design and editorial still need dedicated assets/tools and iterative direction.
+- GitHub Actions CPU rendering is suitable for smoke tests and small scenes, not guaranteed fast 4K/60 FPS production. GPU rendering needs your own GPU runner or a paid external compute provider.
+- Keep Poly Haven attribution visible in the project/video description: **Powered by Poly Haven**.
