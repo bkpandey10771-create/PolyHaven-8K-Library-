@@ -61,3 +61,8 @@ python -m unittest discover -s tests -v
 
 For Claude to operate Blender without installing Blender on your phone, PC, or laptop, use the authenticated remote MCP runtime in [cloud/README.md](cloud/README.md) and launch [the Colab remote MCP notebook](https://colab.research.google.com/github/bkpandey10771-create/PolyHaven-8K-Library-/blob/main/notebooks/colab_blender_remote_mcp.ipynb). Blender is installed only inside the temporary cloud VM. Claude receives the full Blender Python API through authenticated MCP tools, including generic Python execution and operator discovery. Keep the Colab session running and configure Claude's remote MCP connector with the printed HTTPS URL and bearer header. Free GPU/session availability is not guaranteed; export files before the runtime ends. Uploading this repo alone does not host Blender.
 The remote notebook installs the official Blender 5.2.5 LTS binary in the cloud VM and includes chunked workspace upload/download MCP tools for moving assets and render outputs without local Blender installation.
+
+
+## Persistent Blender server (stable Claude MCP URL)
+
+For a server that stays available independently of a Colab notebook, deploy the Docker-based VPS service described in [cloud/PERSISTENT_DEPLOYMENT.md](cloud/PERSISTENT_DEPLOYMENT.md). It uses Blender 5.2.5 LTS, a stable HTTPS domain, Docker restart policies, health checks and persistent project storage. A VPS and domain are required; a paid always-on VPS is the dependable option. This does not guarantee zero downtime or provide a free GPU. The Colab notebook remains a temporary/testing option, not the permanent endpoint.
