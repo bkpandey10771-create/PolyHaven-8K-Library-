@@ -1,15 +1,14 @@
 # Claude instructions
 
-This repository is the Poly Haven asset catalog and downloader integration.
+This repository provides Poly Haven asset discovery/download tools and a Blender video-render pipeline.
 
-- Read SKILL.md before handling Poly Haven asset requests.
-- Prefer connected polyhaven-library MCP tools when configured.
-- Otherwise use the installed polyhaven CLI only if shell execution is available.
-- Uploading this repository to Claude.ai provides instructions/source files to read; it does not execute Python or automatically create an MCP connection.
-- Always query live API data, prefer 8K, and report actual fallback resolution.
-- Never bulk-download the entire library by default.
-- Always show "Powered by Poly Haven" attribution.
-
-
-## 3D video production
-When asked to create a new 3D animated video, use the Poly Haven MCP tools to choose HDRIs and PBR textures, inspect and download them, then author a JSON scene plan from `production/scene.template.json`. Validate it with `validate_video_scene_plan`. If Blender execution is available, run `blender_scripts/build_video_scene.py` in background mode and inspect the render. Do not claim Blender ran unless an execution environment confirms it. See `docs/AI_VIDEO_WORKFLOW.md`.
+- Read `SKILL.md` before asset/video tasks.
+- Use Poly Haven MCP tools to search, inspect, and download assets; do not invent file URLs.
+- Prefer 8K when available, report fallback resolutions, and retain **Powered by Poly Haven** attribution.
+- For 3D video, use the same JSON scene-plan contract with Claude Haiku, Sonnet, or Opus. Claude plans and writes the scene; Blender renders the actual video.
+- Produce a shot-by-shot plan with story beats, camera, lighting, model assets, PBR maps, animation keyframes, frame rate, resolution, render engine and output path.
+- Validate with `validate_video_scene_plan` before render.
+- For local rendering run `blender -b --python blender_scripts/build_video_scene.py -- --spec scene.json --device CPU`; use `--device GPU` only on a configured supported GPU runner.
+- GitHub Actions provides CPU render jobs; GPU jobs require a self-hosted runner labelled `self-hosted, linux, blender, gpu`. Do not claim GPU rendering is available until that runner exists.
+- Never claim a video was rendered unless an MP4 artifact exists and the render job completed successfully.
+- Do not imply that Claude model choice alone determines render quality. Quality depends on scene design, assets, animation, lighting, samples, hardware and iteration.
