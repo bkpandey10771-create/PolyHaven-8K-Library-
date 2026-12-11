@@ -1,0 +1,13 @@
+{
+  "video": "renders/smoke_test.mp4",
+  "voiceover": {"path":"audio/voiceover.wav","volume":1.0},
+  "music": {"path":"audio/music.wav","volume":0.2},
+  "sfx": [{"path":"audio/impact.wav","start":0.25,"volume":0.5}],
+  "subtitles": "captions/smoke.srt",
+  "resolution": [640,360],
+  "fps": 12,
+  "fade_seconds": 0.1,
+  "preset": "ultrafast",
+  "crf": 28,
+  "output": "renders/final_edited.mp4"
+}
