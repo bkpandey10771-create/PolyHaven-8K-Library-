@@ -66,8 +66,11 @@ def run(spec):
         audio_labels.append((kind,label))
     music=next((label for kind,label in audio_labels if kind=="music"),None)
     if voice_label and music:
-        filters.append(f"[{music}][{voice_label}]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=350[duckedmusic]")
-        mix=[f"[{voice_label}]","[duckedmusic]"]+[f"[{label}]" for kind,label in audio_labels if kind=="sfx"]
+        # FFmpeg filter pads are single-consumer: split voiceover so it can both
+        # drive the music sidechain and remain audible in the final mix.
+        filters.append(f"[{voice_label}]asplit=2[voice_duck][voice_mix]")
+        filters.append(f"[{music}][voice_duck]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=350[duckedmusic]")
+        mix=["[voice_mix]","[duckedmusic]"]+[f"[{label}]" for kind,label in audio_labels if kind=="sfx"]
     else:
         mix=[f"[{label}]" for kind,label in audio_labels]
     if mix:
