@@ -8,3 +8,9 @@ dist/
 .pytest_cache/
 PolyHaven-Downloads/
 downloads/
+
+.env
+persistent-data/
+*.blend1
+*.blend2
+cloud/*.log
