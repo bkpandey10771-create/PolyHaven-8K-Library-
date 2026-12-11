@@ -18,6 +18,7 @@ mcp = ["mcp>=1.9,<2"]
 [project.scripts]
 polyhaven = "polyhaven8k.cli:main"
 polyhaven-mcp = "polyhaven8k.mcp_server:main"
+polyhaven-browser = "polyhaven8k.webapp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
