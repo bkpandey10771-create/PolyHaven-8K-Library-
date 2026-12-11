@@ -35,7 +35,7 @@ jobs:
           # needed by this workflow and can return 403, aborting apt-get update.
           # Use only Ubuntu's official archive mirrors; optional third-party runner feeds
           # are not required for Blender or FFmpeg and can make apt update fail.
-          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) ! -name 'ubuntu.sources' -delete
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name 'ubuntu.sources' -delete
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
           sudo apt-get install -y ffmpeg libx11-6 libxxf86vm1 libxi6 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libdbus-1-3 libfontconfig1 libfreetype6 libharfbuzz0b libopenal1 libsndfile1 libtbb12 libwayland-client0 libdecor-0-0
           wget -q --show-progress -O /tmp/blender-5.2.5-linux-x64.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
