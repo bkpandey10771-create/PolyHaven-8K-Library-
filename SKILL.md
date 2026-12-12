@@ -68,3 +68,8 @@ The repository includes `scripts/mirror_all.py` and `notebooks/colab_full_polyha
 
 ## GitHub vs. live execution
 A GitHub URL lets Claude read instructions/source; it does not itself run Python, transfer binary files, or operate Blender. Live asset search/download in Claude.ai/mobile requires a running remote HTTPS MCP server and a configured authenticated connector. The Colab route is temporary and user-started; a stable endpoint requires a separately hosted always-on service.
+
+
+## No-server requirement
+Never direct this user to configure VPS, Docker, Railway, Colab, tunnels, remote MCP, or cloud servers. Treat this repository as a Claude-readable skill/reference library.
+Use only the tools actually available in the current Claude session to search the official Poly Haven catalogue and provide verified official download links. Verify formats, resolutions, and model dependencies. Do not claim repo access alone enables Python execution, binary downloads into Blender, or Blender control. If those capabilities are absent, state the limitation honestly. A full binary mirror is not suitable for ordinary Git storage.
