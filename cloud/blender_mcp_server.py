@@ -325,6 +325,28 @@ print("BLENDER_RESULT="+json.dumps(result))
 
 # Poly Haven tools are exposed on the same remote endpoint so Claude can find/download
 # source assets and then import them into the active cloud Blender workspace.
+from polyhaven8k.api import get_assets as _ph_get_assets
+
+@mcp.tool()
+def polyhaven_list_assets(asset_type: str = "all", offset: int = 0, limit: int = 200):
+    """Page through the complete live public Poly Haven catalogue (HDRIs, textures, models)."""
+    if asset_type not in {"all", "hdris", "textures", "models"}:
+        return {"ok": False, "error": "asset_type must be all, hdris, textures, or models"}
+    if offset < 0 or not 1 <= limit <= 500:
+        return {"ok": False, "error": "offset must be >= 0 and limit must be 1..500"}
+    catalogue = _ph_get_assets(asset_type)
+    ordered = sorted(catalogue.items())
+    page = ordered[offset:offset + limit]
+    return {
+        "asset_type": asset_type,
+        "total_assets": len(ordered),
+        "offset": offset,
+        "returned": len(page),
+        "next_offset": offset + len(page) if offset + len(page) < len(ordered) else None,
+        "assets": [{"id": asset_id, **metadata} for asset_id, metadata in page],
+        "scope": "public API catalogue visible to this runtime; access-restricted early-access files and staging assets are excluded"
+    }
+
 from polyhaven8k.mcp_server import (
     search_assets as _ph_search, inspect_asset as _ph_inspect,
     get_asset_taxonomy as _ph_taxonomy, get_category_counts as _ph_categories,
