@@ -103,7 +103,18 @@ def main() -> int:
                     state["unavailable"].pop(asset_id, None)
                     state["unavailable"][asset_id] = "No public downloadable file URLs returned"
                     continue
+                # Include every primary file plus every API-provided dependency
+                # (for example model texture/sidecar files) in the mirror queue.
+                queue: list[dict[str, Any]] = []
                 for item in items:
+                    queue.append(item)
+                    includes = item.get("includes") or {}
+                    if isinstance(includes, dict):
+                        parent_path = tuple(str(p) for p in item.get("_path", ()))
+                        for dependency_name, dependency in includes.items():
+                            if isinstance(dependency, dict) and isinstance(dependency.get("url"), str):
+                                queue.append({**dependency, "_path": parent_path + (str(dependency_name),)})
+                for item in queue:
                     rel_parts = [safe(str(p)) for p in item.get("_path", ())]
                     rel = Path(asset_type) / safe(asset_id) / Path(*rel_parts)
                     target = root / rel
