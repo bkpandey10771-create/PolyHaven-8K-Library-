@@ -33,6 +33,19 @@ polyhaven catalog --output catalog/assets.json
 ```
 Start bulk downloads with dry-run or a small limit: the complete collection may require substantial storage and bandwidth.
 
+## Complete public-library mirror
+
+To mirror **every publicly downloadable file variant** for all three asset families (HDRIs, PBR textures, and 3D models), including every format/resolution and nested dependencies, run:
+
+```bash
+python -m pip install -e .
+python scripts/mirror_all.py --output /path/to/storage/PolyHaven-Full-Mirror
+```
+
+The script writes per-type metadata catalogs and taxonomy snapshots, downloads all file URLs exposed by the official API, verifies MD5 hashes, retries failures, and records progress in `mirror-manifest.json` so it can be rerun. Use `--limit 2` first to test, then omit the limit for the full mirror. Expect very large storage and bandwidth requirements.
+
+**Important:** GitHub is the code/catalog home, not the binary asset host. This repository intentionally does not commit the full multi-terabyte-scale binary library. The mirror is created on the storage location you choose. The public API cannot provide staging assets or key-gated early-access files without the required access; those are reported as unavailable rather than falsely marked complete. A successful run covers every downloadable URL exposed to the API account at the time of the run.
+
 ## Browser UI
 
 Run `polyhaven-browser` in an environment with Python, then open `http://127.0.0.1:8765`. The local server proxies API requests with the required descriptive User-Agent; do not open the HTML file directly as a file:// URL.
