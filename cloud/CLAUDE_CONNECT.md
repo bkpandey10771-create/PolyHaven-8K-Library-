@@ -46,6 +46,19 @@ Do not test by opening `/mcp` as a normal webpage; it is an MCP transport endpoi
 
 Claude's connector UI and supported authentication fields can vary by plan and client. If the client does not offer custom remote MCP connectors, this exact URL cannot be added there; use a Claude client that supports remote MCP.
 
+## 4A. Available Poly Haven tools
+
+The same connector exposes Poly Haven tools alongside Blender tools:
+- `polyhaven_list_assets` — page through all public catalogue entries with `asset_type=all|hdris|textures|models`, `offset`, and `limit`.
+- `polyhaven_search_assets`, `polyhaven_inspect_asset`, `polyhaven_find_similar_assets`.
+- `polyhaven_download_asset` — download an asset into the cloud workspace.
+- `polyhaven_bulk_download_assets` — for a full public mirror, use `asset_type=all`, `all_variants=true`, and `confirm_large_download=true`. This can take substantial time and storage; check the returned manifest and retry failed assets.
+- `polyhaven_asset_taxonomy`, `polyhaven_category_counts`.
+
+Ask Claude to call `polyhaven_list_assets` repeatedly using each returned `next_offset` until it is null. Then inspect representative assets with `all_variants=true`. A full bulk run is complete only when the manifest reports no failed assets and the expected catalogue has been processed.
+
+This is full access to the live public API catalogue and its publicly exposed files, not a bypass for key-gated early-access assets, private/staging assets, or unavailable source files.
+
 ## 5. First safe test
 
 Ask Claude to call `get_blender_capabilities`, then `inspect_blender_scene`. Next ask it to create a cube, move it to X=2, save the project, and report the result. Finally ask for a low-resolution still render. Confirm the `.blend` and render appear in the persistent workspace.
