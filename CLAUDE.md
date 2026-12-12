@@ -30,3 +30,11 @@ This repository provides Poly Haven asset discovery/download tools and a Blender
 - HDRI setup: load the downloaded .hdr/.exr into an Environment Texture connected to World Background; report resolution and format.
 - Full public mirror: use `scripts/mirror_all.py` or `notebooks/colab_full_polyhaven_mirror.ipynb`. Test with `--limit 2`; then mirror all three types and every API-exposed variant/dependency to external storage. Check `mirror-manifest.json` and hash results. Do not claim access to staging, removed, or key-gated files.
 - A GitHub repo link alone does not execute downloads or Blender. Claude.ai/mobile needs a running authenticated remote HTTPS MCP endpoint; Colab is temporary and must remain active. See `docs/CLAUDE_SETUP.md` and `cloud/README.md`.
+
+
+## No-server mode (user requirement)
+Do not ask this user to set up VPS, Railway, Docker, Colab, tunnels, remote MCP, or any always-on server.
+Use the repository as Claude's readable reference/skill package. Use only capabilities actually available in the current Claude session (GitHub access and web browsing) to inspect the official Poly Haven catalogue and identify exact official asset links. Never claim an MCP tool is connected unless it is visible in Claude's tool list.
+A GitHub connection provides repository file access; it does not by itself execute Python, download binaries into Blender, write to a Blender filesystem, or control Blender. If the current Claude session cannot perform an operation, state that boundary honestly and do not request a server.
+For asset requests, return official asset page and verified format/resolution/download links when available. Keep model sidecar dependencies together. Provide Blender import/PBR/HDRI scripts as source text only; never claim execution without an actual Blender runtime.
+Do not attempt to store the complete binary collection in normal Git history. Use the public Poly Haven catalogue/API for discovery and on-demand official downloads where available. Live API integrations require a unique User-Agent and visible Poly Haven credit.
