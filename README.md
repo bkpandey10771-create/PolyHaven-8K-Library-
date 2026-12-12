@@ -33,6 +33,10 @@ polyhaven catalog --output catalog/assets.json
 ```
 Start bulk downloads with dry-run or a small limit: the complete collection may require substantial storage and bandwidth.
 
+## One-click Google Drive full mirror (Android friendly)
+
+Open [the Google Colab full-mirror notebook](https://colab.research.google.com/github/bkpandey10771-create/PolyHaven-8K-Library-/blob/main/notebooks/colab_full_polyhaven_mirror.ipynb), mount Google Drive, then run the cells in order. It downloads all public HDRI, texture, and model file variants (including API-provided dependencies) into `MyDrive/PolyHaven-Full-Mirror`, verifies MD5 hashes, and saves a resumable manifest. The full run may exceed available Drive storage or take a long time. The user must start the Colab session and authorize Drive; this repository cannot access a user's Drive or run their Colab session on their behalf.
+
 ## Complete public-library mirror
 
 To mirror **every publicly downloadable file variant** for all three asset families (HDRIs, PBR textures, and 3D models), including every format/resolution and nested dependencies, run:
