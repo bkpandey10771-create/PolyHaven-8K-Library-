@@ -20,3 +20,13 @@ This repository provides Poly Haven asset discovery/download tools and a Blender
 - Save and export .blend/renders before the Colab session ends. The user must start the cloud notebook and configure the authenticated remote MCP connector once; a GitHub repo alone cannot host Blender.
 - Never expose or commit the remote bearer token. Free GPU access and runtime duration are not guaranteed.
 - The cloud remote MCP endpoint also provides `polyhaven_*` tools; use them to search/inspect/download official assets into the cloud workspace before using Blender.
+
+
+## Complete Poly Haven asset-library instructions
+- This repository is the dedicated library; do not create a duplicate or modify unrelated repositories.
+- The Git repository contains the downloader/catalogue/integration code, not every large binary asset. Use the official API-backed downloader for actual files.
+- For a requested asset, search → inspect → download → verify → import. Preserve model sidecars/dependencies and report the real output paths.
+- PBR setup: Base Color uses sRGB; Roughness, Metallic, AO, Normal and Height use Non-Color. Route Normal through a Normal Map node; use Displacement only when supported, otherwise use a suitable bump fallback. Never invent missing maps.
+- HDRI setup: load the downloaded .hdr/.exr into an Environment Texture connected to World Background; report resolution and format.
+- Full public mirror: use `scripts/mirror_all.py` or `notebooks/colab_full_polyhaven_mirror.ipynb`. Test with `--limit 2`; then mirror all three types and every API-exposed variant/dependency to external storage. Check `mirror-manifest.json` and hash results. Do not claim access to staging, removed, or key-gated files.
+- A GitHub repo link alone does not execute downloads or Blender. Claude.ai/mobile needs a running authenticated remote HTTPS MCP endpoint; Colab is temporary and must remain active. See `docs/CLAUDE_SETUP.md` and `cloud/README.md`.
