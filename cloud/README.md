@@ -39,7 +39,7 @@ In Claude's custom remote MCP connector, use the notebook's HTTPS MCP URL and ad
 
 This is a remote server connection, not a repository upload. Uploading this repository to Claude alone cannot start or host Blender. The cloud runtime must be running and reachable.
 
-The same remote endpoint also exposes Poly Haven search/inspect/download/taxonomy tools (prefixed `polyhaven_`) and `validate_video_scene_plan`, so Claude can find/download environment maps, textures and models into the cloud workspace before importing them into Blender. Downloads are still on-demand from the official API; the repo does not contain the complete Poly Haven binary library.
+The same remote endpoint exposes `polyhaven_list_assets` (paginated full public catalogue), `polyhaven_search_assets`, `polyhaven_inspect_asset`, `polyhaven_download_asset`, `polyhaven_bulk_download_assets`, taxonomy/category and similar-asset tools, plus `validate_video_scene_plan`. Claude can enumerate the live public catalogue, inspect every exposed file variant, download selected assets or bulk-download all public assets with `all_variants=true` and explicit large-download confirmation, then import them into Blender. Downloads are on-demand from the official API; the repository itself does not contain the complete Poly Haven binary library. Downloads are still on-demand from the official API; the repo does not contain the complete Poly Haven binary library.
 
 The Colab runtime downloads the official Blender 5.2.5 LTS Linux binary into the temporary VM (not the user's device). The MCP endpoint also has `write_workspace_file` and `read_workspace_file_chunk` for transferring user assets and rendered outputs in bounded base64 chunks (4 MiB upload / 2 MiB download per call). Keep paths workspace-relative.
 
@@ -49,3 +49,17 @@ Add-on support includes `list_blender_addons` and `enable_blender_addon` for mod
 ## Permanent/stable endpoint option
 
 For a stable HTTPS URL that does not change every Colab session, use the Docker + Caddy VPS deployment in [PERSISTENT_DEPLOYMENT.md](PERSISTENT_DEPLOYMENT.md). It adds automatic container restart, a health endpoint, HTTPS certificate management and persistent /data/workspace storage. The VPS provider still controls actual uptime; a free VM may stop or be reclaimed, so uninterrupted availability cannot be promised. Use a paid always-on VPS for the more reliable option. Do not use the Colab trycloudflare URL as a permanent endpoint.
+
+
+## Claude tool coverage
+
+After the remote MCP server is deployed and connected, Claude can use:
+- `polyhaven_list_assets`: enumerate the full live public catalogue in pages (HDRIs, textures, models, or all).
+- `polyhaven_search_assets` / `polyhaven_find_similar_assets`: discover assets.
+- `polyhaven_inspect_asset`: inspect metadata, all exposed file formats/resolutions and dependencies.
+- `polyhaven_download_asset`: download one asset into the persistent Blender workspace.
+- `polyhaven_bulk_download_assets`: download a whole public category/catalogue; set `all_variants=true` and `confirm_large_download=true` to request every API-exposed variant. This can consume substantial storage and bandwidth.
+- `polyhaven_asset_taxonomy` / `polyhaven_category_counts`: inspect categories and taxonomy.
+- Blender tools: execute Blender Python, discover/run operators, inspect scenes, manage installed add-ons, save projects and render.
+
+The word "all" means all public assets and file URLs returned to the connected runtime by Poly Haven's official API at that time. It cannot bypass API-key-gated early access, staging/private assets, removed files, unavailable downloads, or provider restrictions. A completed bulk run must be checked for failed items in its returned manifest; do not call it complete while failures remain.
