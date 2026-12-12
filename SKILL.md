@@ -50,3 +50,21 @@ When a remote Blender MCP connector is available, use it to operate Blender dire
 The cloud MCP endpoint also includes Poly Haven tools prefixed `polyhaven_`. Use these to search, inspect and download the selected HDRI, texture and model directly into the cloud workspace, then use Blender Python to import and configure them. The entire Poly Haven binary collection is not prebundled.
 Use `write_workspace_file` to transfer user-provided assets into the cloud workspace in chunks (max 4 MiB per call); use `read_workspace_file_chunk` to retrieve `.blend`, image, or video output in chunks (max 2 MiB per call). Use workspace-relative paths only and preserve the exact byte order across chunks.
 Use `list_blender_addons` to check what is actually installed and `enable_blender_addon` only for an available module. Never claim every third-party add-on is preinstalled; verify the runtime first.
+
+
+## PBR material construction details
+- Base Color/Albedo: sRGB → Principled BSDF Base Color.
+- Roughness, Metallic, Ambient Occlusion, Normal and Height/Displacement: Non-Color data.
+- Normal: Image Texture → Normal Map node → Principled BSDF Normal.
+- Height: use a Displacement node when the render engine/material setup supports it; otherwise use a controlled Bump node. Do not treat a height map as a normal map.
+- AO may be combined with Base Color only when appropriate; do not multiply it blindly if the material already contains baked shading.
+- Inspect actual filenames/map names before connecting nodes; map availability varies by asset.
+
+## HDRI lighting details
+Load the downloaded .hdr or .exr into an Environment Texture node, connect it to World Background and then World Output. Use non-color scene-linear handling as appropriate for the HDR format, adjust strength and Z rotation to match the shot, and keep the original downloaded resolution. Do not replace an unclipped HDRI with a preview JPEG for final lighting.
+
+## Complete public mirror
+The repository includes `scripts/mirror_all.py` and `notebooks/colab_full_polyhaven_mirror.ipynb`. The mirror includes every file URL exposed by the public API at run time, all available formats/resolutions and API-provided dependencies. Start with a small `--limit 2` test, then run the full mirror to external storage. It writes catalog snapshots and a resumable `mirror-manifest.json` and verifies MD5 hashes. The complete run can require substantial storage and bandwidth. It cannot bypass key-gated early access, staging assets, removed files or API-unavailable items.
+
+## GitHub vs. live execution
+A GitHub URL lets Claude read instructions/source; it does not itself run Python, transfer binary files, or operate Blender. Live asset search/download in Claude.ai/mobile requires a running remote HTTPS MCP server and a configured authenticated connector. The Colab route is temporary and user-started; a stable endpoint requires a separately hosted always-on service.
