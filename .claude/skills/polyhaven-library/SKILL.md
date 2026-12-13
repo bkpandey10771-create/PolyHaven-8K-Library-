@@ -1,33 +1,42 @@
 ---
 name: polyhaven-library
-description: Search, inspect, filter, compare, and download Poly Haven HDRIs, PBR textures, and 3D models.
+description: Search the full public Poly Haven catalogue of HDRIs, PBR textures and 3D models from the repository's generated indexes, then inspect verified official file links.
 ---
 
-# Poly Haven Library
+# Poly Haven full-catalogue skill
 
-Use the official Poly Haven API integration. Always credit assets: **Powered by Poly Haven**.
+Always credit live API use with **Powered by Poly Haven**.
 
-## Workflow
-1. Use `search_assets` for semantic or keyword search; filter by type, category, tag and sort.
-2. Use `get_asset_taxonomy` and `get_category_counts` to discover the current category tree and available attributes.
-3. Use `inspect_asset` before downloading; it returns metadata, available file variants, sizes, checksums and dependencies.
-4. Default file selection prefers exact 8K, otherwise the highest labelled resolution. Use `all_variants=true` only when requested.
-5. Use `find_similar_assets` to find alternatives to a chosen asset.
-6. Download models with API-provided dependencies. Never invent file URLs.
-7. Explain storage and bandwidth implications before bulk downloads. The bulk tool requires `confirm_large_download=true` as a safeguard.
-8. Early-access file URLs require an eligible key in `POLYHAVEN_API_KEY`; never request secrets in chat or commit them.
-9. Blender add-on supports local HDRI world setup, local PBR map node setup, and local model import. It does not itself provide a running Blender instance.
-10. Do not claim remote Claude MCP access until a remote HTTPS server is actually deployed and connected.
-11. Follow Poly Haven's live API User-Agent and visible credit requirements.
+## Mandatory full-catalogue workflow
+1. Read repository `CLAUDE.md` and `catalog/README.md`.
+2. Read the appropriate generated JSON index:
+   - `catalog/assets.json` — all public assets
+   - `catalog/hdris.json` — all HDRIs
+   - `catalog/textures.json` — all PBR textures
+   - `catalog/models.json` — all 3D models
+3. When the user asks for all assets or broad discovery, search the complete relevant index, not a short hand-picked sample. Use exact JSON keys as asset IDs.
+4. Use metadata to filter by name, description, category, tags, attributes and actual maximum resolution.
+5. For every selected asset, retrieve its official file tree from `https://api.polyhaven.com/v2/files/{ASSET_ID}` using a descriptive User-Agent. Confirm every format, resolution, map, size, checksum, and dependency from that response.
+6. Provide official page links `https://polyhaven.com/a/{ASSET_ID}` and direct download URLs only when returned by the official API.
+7. If the catalogue index is missing, empty, or stale, check the GitHub Actions workflow **Refresh Poly Haven catalog**. State the observed status; never invent asset totals.
 
-## MCP tools
-- `search_assets(query, asset_type, limit, category, tag, sort)`
-- `inspect_asset(asset_id, all_variants)`
-- `get_asset_taxonomy(asset_type)`
-- `get_category_counts(asset_type)`
-- `find_similar_assets(asset_id, limit)`
-- `download_asset(asset_id, output_directory, all_variants)`
-- `bulk_download_assets(asset_type, output_directory, all_variants, confirm_large_download, limit)`
+## Claude/GitHub access
+When the GitHub connector is available, read the catalogue files directly from this repository. If Claude cannot read the repository, say so and do not pretend. Fall back to official web/API browsing only when available. Source code in the repo is not automatically callable as tools.
 
-## Important limits
-This repository is an API client and workflow tool, not a mirror of all Poly Haven binary files. Staging assets are not exposed by the public API. Not every asset has 8K. For models, 8K describes texture resolution, not mesh polygon count. Public early-access metadata does not imply downloadable files without an eligible key.
+## Accuracy and capability
+- These JSON files are metadata indexes, not binary copies of the HDRIs, PBR maps or model files. Binary files remain on Poly Haven and must be downloaded from verified official URLs.
+- Report only PBR maps and model dependencies actually present in the file tree. Do not invent maps, resolutions, formats or links.
+- An asset page is `https://polyhaven.com/a/{ASSET_ID}`.
+- 8K is not guaranteed; report the highest resolution actually listed.
+- A GitHub connection does not by itself provide a writable download workspace, live MCP tools, or Blender runtime.
+- Never claim download/import/render success without confirmation from the current session.
+- Public early-access metadata may be visible while file URLs require an eligible key; staging assets are not listed.
+- Do not ask this user to configure a server, VPS, Docker, Colab, tunnel, remote MCP, PC or laptop.
+
+## Material setup notes
+- Base Color/Albedo uses sRGB.
+- Roughness, Metallic, AO, Normal and Height/Displacement use Non-Color data.
+- Connect Normal maps through a Normal Map node.
+- Connect HDRI Environment Texture to World Background.
+
+**Powered by Poly Haven.** Independent community project; not affiliated with Poly Haven.
