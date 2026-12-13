@@ -1,38 +1,42 @@
 ---
 name: polyhaven-library
-description: Discover and document Poly Haven HDRIs, PBR textures, and 3D models using the official public catalogue, with honest no-server capability limits.
+description: Search the full public Poly Haven catalogue of HDRIs, PBR textures and 3D models from the repository's generated indexes, then inspect verified official file links.
 ---
 
-# Poly Haven asset discovery — no-server mode
+# Poly Haven full-catalogue skill
 
-Always credit assets with **Powered by Poly Haven**.
+Always credit live API use with **Powered by Poly Haven**.
 
-## Required workflow
-1. First verify repository access. If the user says Claude found nothing, check whether the repository is actually connected/readable before claiming any files were inspected.
-2. Read `CLAUDE.md` and `README.md`.
-3. Use the official catalogue/API when browsing/API access is available:
-   - https://polyhaven.com
-   - https://polyhaven.com/our-api
-   - https://api.polyhaven.com
-4. Search HDRIs, textures, and models as separate asset types. Return exact asset name, ID, official page, formats, resolutions, and official download URLs only when verified.
-5. For textures, list only maps confirmed by the asset's file listing. For models, include required sidecar textures/dependencies.
-6. Prefer 8K when available; otherwise report the highest actual available resolution.
-7. Never claim downloads, imports, Blender operations, or renders succeeded unless the current session confirms them.
+## Mandatory full-catalogue workflow
+1. Read repository `CLAUDE.md` and `catalog/README.md`.
+2. Read the appropriate generated JSON index:
+   - `catalog/assets.json` — all public assets
+   - `catalog/hdris.json` — all HDRIs
+   - `catalog/textures.json` — all PBR textures
+   - `catalog/models.json` — all 3D models
+3. When the user asks for all assets or broad discovery, search the complete relevant index, not a short hand-picked sample. Use exact JSON keys as asset IDs.
+4. Use metadata to filter by name, description, category, tags, attributes and actual maximum resolution.
+5. For every selected asset, retrieve its official file tree from `https://api.polyhaven.com/v2/files/{ASSET_ID}` using a descriptive User-Agent. Confirm every format, resolution, map, size, checksum, and dependency from that response.
+6. Provide official page links `https://polyhaven.com/a/{ASSET_ID}` and direct download URLs only when returned by the official API.
+7. If the catalogue index is missing, empty, or stale, check the GitHub Actions workflow **Refresh Poly Haven catalog**. State the observed status; never invent asset totals.
 
-## Available repository code (not automatically callable tools)
-The source package contains an API client, downloader, MCP server implementation, and Blender add-on. These are code files in GitHub, not live tools. Do not call or claim the following tools unless they are visibly connected in the current Claude session: `search_assets`, `inspect_asset`, `get_asset_taxonomy`, `get_category_counts`, `find_similar_assets`, `download_asset`, `bulk_download_assets`.
+## Claude/GitHub access
+When the GitHub connector is available, read the catalogue files directly from this repository. If Claude cannot read the repository, say so and do not pretend. Fall back to official web/API browsing only when available. Source code in the repo is not automatically callable as tools.
 
-## No-server restriction
-Do not ask the user to set up or use VPS, Railway, Docker, Colab, tunnels, remote MCP, or any always-on server. Do not ask for a PC or laptop.
+## Accuracy and capability
+- These JSON files are metadata indexes, not binary copies of the HDRIs, PBR maps or model files. Binary files remain on Poly Haven and must be downloaded from verified official URLs.
+- Report only PBR maps and model dependencies actually present in the file tree. Do not invent maps, resolutions, formats or links.
+- An asset page is `https://polyhaven.com/a/{ASSET_ID}`.
+- 8K is not guaranteed; report the highest resolution actually listed.
+- A GitHub connection does not by itself provide a writable download workspace, live MCP tools, or Blender runtime.
+- Never claim download/import/render success without confirmation from the current session.
+- Public early-access metadata may be visible while file URLs require an eligible key; staging assets are not listed.
+- Do not ask this user to configure a server, VPS, Docker, Colab, tunnel, remote MCP, PC or laptop.
 
-Without an active Blender runtime and writable file workspace, you can provide research, verified official links, asset selection guidance, and Blender Python source text. You cannot download files into Blender, control Blender, or render finished videos through GitHub repository access alone.
-
-## PBR and HDRI guidance
-- Base Color/Albedo is sRGB.
-- Roughness, Metallic, AO, Normal, and Height/Displacement are Non-Color data.
+## Material setup notes
+- Base Color/Albedo uses sRGB.
+- Roughness, Metallic, AO, Normal and Height/Displacement use Non-Color data.
 - Connect Normal maps through a Normal Map node.
 - Connect HDRI Environment Texture to World Background.
-- Do not invent missing maps or file variants.
 
-## Bulk library truth
-The repository contains downloader/catalogue code, not all Poly Haven binary files. A complete mirror requires substantial storage and bandwidth and is not part of this Git repository.
+**Powered by Poly Haven.** Independent community project; not affiliated with Poly Haven.
