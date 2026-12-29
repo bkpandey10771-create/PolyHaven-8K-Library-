@@ -2,7 +2,7 @@ import argparse
 import unittest
 from unittest.mock import patch
 
-from polyhaven8k.cli import bulk_download
+from polyhaven8k.cli import bulk_download, build_parser
 
 
 class BulkDownloadValidationTests(unittest.TestCase):
@@ -19,6 +19,12 @@ class BulkDownloadValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "explicit confirmation"):
                 bulk_download(args)
             get_assets.assert_not_called()
+
+    def test_cli_parser_exposes_explicit_bulk_confirmation_flag(self):
+        args = build_parser().parse_args(["bulk-download", "--dry-run"])
+        self.assertFalse(args.confirm)
+        confirmed = build_parser().parse_args(["bulk-download", "--confirm"])
+        self.assertTrue(confirmed.confirm)
 
 
 if __name__ == "__main__":
