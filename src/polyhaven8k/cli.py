@@ -91,6 +91,8 @@ def download_command(args: argparse.Namespace) -> int:
     return 0 if count else 2
 
 def bulk_download(args: argparse.Namespace) -> int:
+    if args.limit < 0:
+        raise ValueError("--limit must be zero or greater")
     assets = get_assets(args.type)
     ids = sorted(assets)
     if args.limit: ids = ids[:args.limit]
