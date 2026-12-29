@@ -118,4 +118,72 @@ def validate_video_scene_plan(scene_spec: dict[str, Any]) -> dict[str, Any]:
     return validate_scene_spec(scene_spec)
 
 def main() -> None: mcp.run()
-if __name__ == "__main__": main()
+if __name__ == "__main__": main()mcp = FastMCP("Poly Haven 8K Library")
+
+def _search_assets_impl(query: str = "", asset_type: str = "all", limit: int = 50,
+                        category: str = "", tag: str = "", sort: str = "relevance") -> list[dict[str, Any]]:
+    """Search and filter catalogue entries while preserving semantic relevance order."""
+    if asset_type not in {"all", "hdris", "textures", "models"}:
+        raise ValueError("asset_type must be all, hdris, textures, or models")
+    if not 1 <= limit <= 100:
+        raise ValueError("limit must be 1..100")
+    if sort not in {"relevance", "popular", "name", "newest"}:
+        raise ValueError("sort must be relevance, popular, name, or newest")
+
+    catalogue = get_assets(asset_type)
+    if query.strip():
+        ranked = api_search(query, asset_type, limit)
+        ids = ranked.get("results", []) if isinstance(ranked, dict) else ranked
+        if isinstance(ids, dict):
+            ids = ids.get("results", [])
+        if not isinstance(ids, list):
+            raise ValueError("Unexpected semantic search response: expected a results list.")
+        ordered = []
+        for result in ids:
+            asset_id = result if isinstance(result, str) else (
+                result.get("slug") or result.get("id") or result.get("asset_id")
+                if isinstance(result, dict) else None
+            )
+            if asset_id and asset_id in catalogue:
+                ordered.append((asset_id, catalogue[asset_id]))
+    else:
+        ordered = list(catalogue.items())
+
+    cat = category.casefold().strip()
+    tagq = tag.casefold().strip()
+    results = []
+    for asset_id, item in ordered:
+        if not isinstance(item, dict):
+            continue
+        tags = item.get("tags", [])
+        tag_values = tags if isinstance(tags, list) else []
+        if cat and cat not in str(item.get("category", "")).casefold():
+            continue
+        if tagq and not any(tagq in str(value).casefold() for value in tag_values):
+            continue
+        results.append({
+            "id": asset_id,
+            "name": item.get("name", asset_id),
+            "type": item.get("type"),
+            "category": item.get("category"),
+            "tags": tags,
+            "description": item.get("description"),
+            "thumbnail_url": item.get("thumbnail_url"),
+            "download_count": item.get("download_count"),
+        })
+
+    if sort == "popular":
+        results.sort(key=lambda item: item.get("download_count") or 0, reverse=True)
+    elif sort == "name":
+        results.sort(key=lambda item: str(item["name"]).casefold())
+    elif sort == "newest":
+        results.sort(key=lambda item: item.get("date_published") or 0, reverse=True)
+    return results[:limit]
+
+
+@mcp.tool()
+def search_assets(query: str = "", asset_type: str = "all", limit: int = 50,
+                  category: str = "", tag: str = "", sort: str = "relevance") -> list[dict[str, Any]]:
+    """Search Poly Haven semantically; optionally filter by category/tag and sort."""
+    return _search_assets_impl(query, asset_type, limit, category, tag, sort)
+
