@@ -47,4 +47,22 @@ class ProductionSpecTests(unittest.TestCase):
         result = validate_scene_spec({"objects": [{"location": [float("nan"), 0, 0]}]})
         self.assertFalse(result["valid"])
 
+    def test_rejects_malformed_nested_animation_and_camera_fields(self):
+        cases = [
+            {"objects": [{"rig": {"pose_keys": ["bad"]}}]},
+            {"objects": [{"rig": {"pose_keys": [{"frame": 1, "bones": {"spine": {"rotation": [0, float("inf"), 0]}}}]}}]},
+            {"objects": [{"face": {"visemes": ["bad"]}}]},
+            {"objects": [{"face": {"visemes": [{"frame": 1, "weights": {"mouth": 2}}]}}]},
+            {"camera": {"animation": ["bad"]}},
+            {"camera": {"location": [0, float("nan"), 1]}},
+            {"lighting": {"key_location": "bad"}},
+            {"objects": [{"material": {"textures": {"normal": ""}}}]},
+            {"scene": {"frame_start": 20, "frames": 10}},
+        ]
+        for spec in cases:
+            with self.subTest(spec=spec):
+                result = validate_scene_spec(spec)
+                self.assertFalse(result["valid"])
+                self.assertTrue(result["errors"])
+
 if __name__ == "__main__": unittest.main()
