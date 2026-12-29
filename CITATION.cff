@@ -2,6 +2,16 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 title: "Poly Haven 8K Library"
 type: software
+version: 1.1.0
+date-released: "2026-12-29"
 abstract: "An independent toolkit for discovering, indexing, inspecting, and downloading publicly listed Poly Haven HDRIs, PBR textures, and 3D models."
+keywords:
+  - Poly Haven
+  - HDRI
+  - PBR textures
+  - 3D models
+  - Blender
+  - Model Context Protocol
+  - MCP
 repository-code: "https://github.com/bkpandey10771-create/PolyHaven-8K-Library-"
 license: MIT
