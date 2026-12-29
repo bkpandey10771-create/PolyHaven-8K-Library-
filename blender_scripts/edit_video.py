@@ -3,13 +3,90 @@
 Usage: python blender_scripts/edit_video.py --spec production/edit.template.json
 Requires ffmpeg and ffprobe on PATH. Audio tracks are user-supplied/licensed files.
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, math, os, subprocess, sys
+
+
+def validate_edit_spec(spec):
+    """Reject malformed or unsafe-to-compose edit settings before invoking FFmpeg."""
+    errors = []
+    if not isinstance(spec, dict):
+        return ["Edit spec must be a JSON object."]
+    clips = spec.get("clips")
+    if clips is None:
+        clips = [{"path": spec["video"]}] if isinstance(spec.get("video"), str) else []
+    if not isinstance(clips, list) or not clips:
+        errors.append("Provide a video path or a non-empty clips list.")
+        clips = []
+    for i, clip in enumerate(clips):
+        if not isinstance(clip, dict) or not isinstance(clip.get("path"), str) or not clip["path"].strip():
+            errors.append(f"clips[{i}] must contain a non-empty path.")
+            continue
+        for field in ("start", "duration"):
+            if field in clip:
+                value = clip[field]
+                if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                    errors.append(f"clips[{i}].{field} must be a finite non-negative number.")
+        if "duration" in clip and clip["duration"] == 0:
+            errors.append(f"clips[{i}].duration must be greater than zero.")
+    resolution = spec.get("resolution", [1920, 1080])
+    if (not isinstance(resolution, list) or len(resolution) != 2
+            or any(type(x) is not int or not 16 <= x <= 8192 for x in resolution)):
+        errors.append("resolution must contain width and height from 16 to 8192.")
+    fps = spec.get("fps", 30)
+    if type(fps) is not int or not 1 <= fps <= 120:
+        errors.append("fps must be an integer from 1 to 120.")
+    fade = spec.get("fade_seconds", 0)
+    if type(fade) not in (int, float) or not math.isfinite(fade) or fade < 0:
+        errors.append("fade_seconds must be a finite non-negative number.")
+    preset = spec.get("preset", "medium")
+    if not isinstance(preset, str) or preset not in {"ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"}:
+        errors.append("preset is not a supported x264 preset.")
+    crf = spec.get("crf", 18)
+    if type(crf) is not int or not 0 <= crf <= 51:
+        errors.append("crf must be an integer from 0 to 51.")
+    for kind in ("voiceover", "music"):
+        track = spec.get(kind)
+        if track is not None:
+            if isinstance(track, str):
+                track = {"path": track}
+            if not isinstance(track, dict) or not isinstance(track.get("path"), str) or not track["path"].strip():
+                errors.append(f"{kind} must be a path or an object with a non-empty path.")
+                continue
+            volume = track.get("volume", 1.0)
+            start = track.get("start", 0)
+            if type(volume) not in (int, float) or not math.isfinite(volume) or not 0 <= volume <= 10:
+                errors.append(f"{kind}.volume must be a finite number from 0 to 10.")
+            if type(start) not in (int, float) or not math.isfinite(start) or start < 0:
+                errors.append(f"{kind}.start must be a finite non-negative number.")
+    sfx = spec.get("sfx", [])
+    if not isinstance(sfx, list):
+        errors.append("sfx must be a list.")
+    else:
+        for i, track in enumerate(sfx):
+            if not isinstance(track, dict) or not isinstance(track.get("path"), str) or not track["path"].strip():
+                errors.append(f"sfx[{i}] must contain a non-empty path.")
+                continue
+            volume = track.get("volume", 1.0)
+            start = track.get("start", 0)
+            if type(volume) not in (int, float) or not math.isfinite(volume) or not 0 <= volume <= 10:
+                errors.append(f"sfx[{i}].volume must be a finite number from 0 to 10.")
+            if type(start) not in (int, float) or not math.isfinite(start) or start < 0:
+                errors.append(f"sfx[{i}].start must be a finite non-negative number.")
+    if "subtitles" in spec and (not isinstance(spec["subtitles"], str) or not spec["subtitles"].strip()):
+        errors.append("subtitles must be a non-empty path.")
+    if "output" in spec and (not isinstance(spec["output"], str) or not spec["output"].strip()):
+        errors.append("output must be a non-empty path.")
+    return errors
+
 
 def probe_duration(path):
     out=subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",path],text=True)
     return float(out.strip())
 
 def run(spec):
+    errors = validate_edit_spec(spec)
+    if errors:
+        raise ValueError("Invalid edit spec: " + "; ".join(errors))
     clips=spec.get("clips") or ([{"path":spec["video"]}] if spec.get("video") else [])
     if not clips: raise ValueError("Provide video or a non-empty clips list.")
     output=os.path.abspath(spec.get("output","renders/final_edited.mp4"))
