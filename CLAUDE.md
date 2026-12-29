@@ -27,7 +27,7 @@ The catalogue workflow refreshes all four indexes daily and after relevant sourc
 - The actual binary files are hosted by Poly Haven. Claude can discover assets and provide verified official download links from this repository/API. Downloading files into a workspace requires a writable execution environment; importing them, editing scenes, or rendering requires Blender runtime access.
 - A GitHub repository connection does not itself expose this repository's Python package as callable MCP tools, nor does it install Blender.
 - Do not claim an asset was downloaded, imported, rendered, or locally stored unless the current session confirms it.
-- Do not ask this user to configure a VPS, server, Docker, Colab, tunnel, remote MCP, PC, or laptop.
+- For mobile-only users, explain which steps can be completed on a phone and which require a separate execution environment. Do not imply that attaching this repository alone creates live MCP tools or a Blender runtime.
 
 ## Coverage rules
 - Cover exactly these families: `hdris`, `textures`, and `models`.
