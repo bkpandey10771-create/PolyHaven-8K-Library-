@@ -217,8 +217,3 @@ def _search_assets_impl(query: str = "", asset_type: str = "all", limit: int = 5
 
 
 @mcp.tool()
-def search_assets(query: str = "", asset_type: str = "all", limit: int = 50,
-                  category: str = "", tag: str = "", sort: str = "relevance") -> list[dict[str, Any]]:
-    """Search Poly Haven semantically; optionally filter by category/tag and sort."""
-    return _search_assets_impl(query, asset_type, limit, category, tag, sort)
-
