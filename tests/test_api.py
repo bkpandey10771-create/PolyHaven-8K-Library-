@@ -18,6 +18,13 @@ class APITests(unittest.TestCase):
             def read(self): return b'{"message":"OK","data":{"x":1}}'
         mock.return_value=Response()
         self.assertEqual(get_json("/v2/assets"),{"x":1})
+    def test_package_version_matches_project_metadata(self):
+        from pathlib import Path
+        import tomllib
+        from polyhaven8k import __version__
+        project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8"))
+        self.assertEqual(__version__, project["project"]["version"])
+
     def test_bad_type_rejected(self):
         with self.assertRaises(ValueError): get_assets("audio")
 
