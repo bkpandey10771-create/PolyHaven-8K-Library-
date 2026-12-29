@@ -73,6 +73,13 @@ Start with [CLAUDE.md](CLAUDE.md), [SKILL.md](SKILL.md), and [catalog/README.md]
 
 The MCP server source is `src/polyhaven8k/mcp_server.py`. Installing this repository does not automatically connect it to Claude: an MCP-capable client must be configured to launch the server in an environment where the package and its optional dependency are installed.
 
+## Troubleshooting
+
+- **The MCP server command is missing:** install the optional dependency with `python -m pip install ".[mcp]"`, then verify `polyhaven-mcp --help`.
+- **An asset has no 8K option:** inspect its live file tree; the selector can only choose variants that the official API lists.
+- **A download fails:** check network access, available disk space, API eligibility for that asset, and the official API response. Do not assume every catalogue entry has a public download URL.
+- **A Blender workflow fails:** confirm that Blender is installed and that the script or add-on version matches the documented workflow. The Python package alone does not install Blender.
+
 ## Catalogue is not a binary mirror
 
 The generated JSON files contain metadata, not copies of every HDRI, texture, or model. Binary assets remain hosted by Poly Haven. Downloading requires writable storage and network access; importing assets or rendering scenes requires a suitable Blender runtime.
