@@ -100,6 +100,17 @@ def resolve_clip_duration(clip, path, source_duration=None):
     return duration
 
 
+def build_audio_output_filter(mix_inputs, total_duration):
+    """Mix audio tracks and pad/trim the result to the full video duration."""
+    if not mix_inputs:
+        return None
+    labels = "".join(f"[{label}]" for label in mix_inputs)
+    return (
+        f"{labels}amix=inputs={len(mix_inputs)}:duration=longest:dropout_transition=2,"
+        f"loudnorm=I=-16:TP=-1.5:LRA=11,apad,atrim=duration={total_duration}[aout]"
+    )
+
+
 def run(spec):
     errors = validate_edit_spec(spec)
     if errors:
@@ -169,9 +180,13 @@ def run(spec):
         mix=["[voice_mix]","[duckedmusic]"]+[f"[{label}]" for kind,label in audio_labels if kind=="sfx"]
     else:
         mix=[f"[{label}]" for kind,label in audio_labels]
-    if mix:
-        filters.append("".join(mix)+f"amix=inputs={len(mix)}:duration=longest:dropout_transition=2,loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
-    cmd+=["-filter_complex",";".join(filters),"-map","[vout]","-shortest"]
+    audio_filter = build_audio_output_filter(
+        [label for label in (item.strip("[]") for item in mix)],
+        total,
+    )
+    if audio_filter:
+        filters.append(audio_filter)
+    cmd+=["-filter_complex",";".join(filters),"-map","[vout]"]
     if mix: cmd+=["-map","[aout]","-c:a","aac","-b:a","192k"]
     else: cmd+=["-an"]
     cmd+=["-c:v","libx264","-preset",spec.get("preset","medium"),"-crf",str(spec.get("crf",18)),"-pix_fmt","yuv420p","-movflags","+faststart",output]
