@@ -75,9 +75,14 @@ def validate_scene_spec(spec: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(material, dict):
             errors.append(f"{prefix}.material must be an object.")
         else:
-            for key, minimum in (("metallic", 0), ("roughness", 0)):
-                if key in material and not _number(material[key], minimum=minimum):
-                    errors.append(f"{prefix}.material.{key} must be a finite non-negative number.")
+            for key in ("metallic", "roughness"):
+                if key in material and (not _number(material[key], minimum=0) or material[key] > 1):
+                    errors.append(f"{prefix}.material.{key} must be a finite number from 0 to 1.")
+            if "base_color" in material:
+                color = material["base_color"]
+                if (not isinstance(color, list) or len(color) != 4
+                        or any(not _number(channel, minimum=0) or channel > 1 for channel in color)):
+                    errors.append(f"{prefix}.material.base_color must contain four finite channels from 0 to 1.")
             if "textures" in material:
                 textures = material["textures"]
                 if not isinstance(textures, dict):
@@ -90,6 +95,10 @@ def validate_scene_spec(spec: dict[str, Any]) -> dict[str, Any]:
         rig = obj.get("rig", {})
         if not isinstance(rig, dict):
             errors.append(f"{prefix}.rig must be an object.")
+        elif any(key in rig and type(rig[key]) is not bool for key in ("generate_rigify", "bind_meshes")):
+            errors.append(f"{prefix}.rig.generate_rigify and bind_meshes must be booleans.")
+        elif "action_name" in rig and (not isinstance(rig["action_name"], str) or not rig["action_name"].strip()):
+            errors.append(f"{prefix}.rig.action_name must be a non-empty string.")
         elif "pose_keys" in rig:
             pose_keys = rig["pose_keys"]
             if not isinstance(pose_keys, list):
@@ -170,8 +179,11 @@ def validate_scene_spec(spec: dict[str, Any]) -> dict[str, Any]:
         dof = camera.get("dof", {})
         if not isinstance(dof, dict):
             errors.append("camera.dof must be an object.")
-        elif "fstop" in dof and not _number(dof["fstop"], minimum=0.001):
-            errors.append("camera.dof.fstop must be a positive finite number.")
+        else:
+            if "enabled" in dof and type(dof["enabled"]) is not bool:
+                errors.append("camera.dof.enabled must be a boolean.")
+            if "fstop" in dof and not _number(dof["fstop"], minimum=0.001):
+                errors.append("camera.dof.fstop must be a positive finite number.")
 
     lighting = spec.get("lighting", {})
     if not isinstance(lighting, dict):
@@ -179,6 +191,8 @@ def validate_scene_spec(spec: dict[str, Any]) -> dict[str, Any]:
     else:
         if "key_location" in lighting and not _vector(lighting["key_location"]):
             errors.append("lighting.key_location must contain three finite numbers.")
+        if "add_key_light" in lighting and type(lighting["add_key_light"]) is not bool:
+            errors.append("lighting.add_key_light must be a boolean.")
         for prop in ("key_energy", "key_size", "hdri_strength"):
             if prop in lighting and not _number(lighting[prop], minimum=0 if prop != "key_size" else 0.001):
                 errors.append(f"lighting.{prop} must be a finite non-negative number.")
@@ -199,6 +213,12 @@ def validate_scene_spec(spec: dict[str, Any]) -> dict[str, Any]:
     percentage = render.get("resolution_percentage", 100)
     if type(percentage) is not int or not 1 <= percentage <= 100:
         errors.append("render.resolution_percentage must be an integer from 1 to 100.")
+    for prop in ("denoise", "motion_blur", "save_blend"):
+        if prop in render and type(render[prop]) is not bool:
+            errors.append(f"render.{prop} must be a boolean.")
+    for prop in ("blend_output",):
+        if prop in render and (not isinstance(render[prop], str) or not render[prop].strip()):
+            errors.append(f"render.{prop} must be a non-empty path.")
 
     return {
         "valid": not errors,
