@@ -124,7 +124,9 @@ def run(spec):
     if subs:
         path=os.path.abspath(subs)
         if not os.path.isfile(path): raise FileNotFoundError("Subtitle file not found: "+path)
-        escaped=path.replace("\\","/").replace(":","\\:")
+        escaped=(path.replace("\\","\\\\").replace("'", "\\'")
+                 .replace(":","\\:").replace(",","\\,")
+                 .replace("[","\\[").replace("]","\\]").replace(";","\\;"))
         filters.append(f"{vchain}subtitles='{escaped}'[vsub]"); vchain="[vsub]"
     fade=float(spec.get("fade_seconds",0))
     if fade>0 and total>fade*2:
