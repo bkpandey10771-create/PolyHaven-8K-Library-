@@ -31,7 +31,7 @@ When the GitHub connector is available, read the catalogue files directly from t
 - A GitHub connection does not by itself provide a writable download workspace, live MCP tools, or Blender runtime.
 - Never claim download/import/render success without confirmation from the current session.
 - Public early-access metadata may be visible while file URLs require an eligible key; staging assets are not listed.
-- Do not ask this user to configure a server, VPS, Docker, Colab, tunnel, remote MCP, PC or laptop.
+- For mobile-only users, explain which steps can be completed on a phone and which require a separate execution environment. Do not imply that attaching this repository alone creates live MCP tools or a Blender runtime.
 
 ## Material setup notes
 - Base Color/Albedo uses sRGB.
