@@ -1,6 +1,6 @@
 import unittest
 
-from blender_scripts.edit_video import resolve_clip_duration, validate_edit_spec
+from blender_scripts.edit_video import build_audio_output_filter, resolve_clip_duration, validate_edit_spec
 
 
 class EditSpecValidationTests(unittest.TestCase):
@@ -21,6 +21,14 @@ class EditSpecValidationTests(unittest.TestCase):
         }
         self.assertEqual(validate_edit_spec(spec), [])
 
+
+    def test_audio_mix_is_padded_and_trimmed_to_video_duration(self):
+        result = build_audio_output_filter(["voice", "music"], 12.5)
+        self.assertIn("amix=inputs=2", result)
+        self.assertIn("apad,atrim=duration=12.5[aout]", result)
+
+    def test_audio_filter_is_omitted_without_tracks(self):
+        self.assertIsNone(build_audio_output_filter([], 12.5))
 
     def test_clip_duration_uses_remaining_source_time(self):
         self.assertEqual(resolve_clip_duration({"start": 2}, "clip.mp4", 8), 6)
