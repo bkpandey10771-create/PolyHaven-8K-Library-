@@ -42,6 +42,13 @@ class MCPSearchTests(unittest.TestCase):
         result = _search_assets_impl(sort="popular")
         self.assertEqual([item["id"] for item in result], ["wood_floor", "stone_wall", "forest"])
 
+    @patch("polyhaven8k.mcp_server.get_assets")
+    def test_bulk_download_rejects_negative_limit_before_catalog_fetch(self, assets):
+        from polyhaven8k.mcp_server import bulk_download_assets
+        with self.assertRaisesRegex(ValueError, "limit must be zero or greater"):
+            bulk_download_assets(limit=-1)
+        assets.assert_not_called()
+
     def test_invalid_arguments_rejected(self):
         with self.assertRaises(ValueError):
             _search_assets_impl(asset_type="audio")
