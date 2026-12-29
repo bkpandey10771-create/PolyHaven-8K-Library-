@@ -31,7 +31,7 @@ class APITests(unittest.TestCase):
         class Response:
             def __enter__(self): return self
             def __exit__(self, *args): pass
-            def read(self): return b"\\xff\\xfe"
+            def read(self): return b"\xff\xfe"
         mock.return_value = Response()
         with self.assertRaisesRegex(APIError, "request failed"):
             get_json("/v2/assets")
