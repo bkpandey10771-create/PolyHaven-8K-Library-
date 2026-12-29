@@ -83,6 +83,23 @@ def probe_duration(path):
     out=subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",path],text=True)
     return float(out.strip())
 
+
+def resolve_clip_duration(clip, path, source_duration=None):
+    """Return a validated clip duration without allowing trims past the source."""
+    start = float(clip.get("start", 0))
+    source_duration = probe_duration(path) if source_duration is None else source_duration
+    if not math.isfinite(source_duration) or source_duration <= 0:
+        raise ValueError(f"Invalid source video duration: {path}")
+    if start >= source_duration:
+        raise ValueError(f"Clip start is beyond the source duration: {path}")
+    remaining = source_duration - start
+    requested = clip.get("duration")
+    duration = remaining if requested is None else float(requested)
+    if not math.isfinite(duration) or duration <= 0 or duration > remaining:
+        raise ValueError(f"Clip duration is outside the available source range: {path}")
+    return duration
+
+
 def run(spec):
     errors = validate_edit_spec(spec)
     if errors:
@@ -97,7 +114,7 @@ def run(spec):
         path=os.path.abspath(clip["path"])
         if not os.path.isfile(path): raise FileNotFoundError("Video clip not found: "+path)
         cmd+=["-i",path]
-        durations.append(float(clip.get("duration") or (probe_duration(path)-float(clip.get("start",0)))))
+        durations.append(resolve_clip_duration(clip, path))
     audio=[]
     for kind in ("voiceover","music"):
         track=spec.get(kind)
