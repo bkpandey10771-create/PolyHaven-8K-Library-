@@ -20,10 +20,12 @@ class APITests(unittest.TestCase):
         self.assertEqual(get_json("/v2/assets"),{"x":1})
     def test_package_version_matches_project_metadata(self):
         from pathlib import Path
-        import tomllib
+        import re
         from polyhaven8k import __version__
-        project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8"))
-        self.assertEqual(__version__, project["project"]["version"])
+        metadata = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8")
+        match = re.search(r'^version\\s*=\\s*"([^"]+)"', metadata, re.MULTILINE)
+        self.assertIsNotNone(match)
+        self.assertEqual(__version__, match.group(1))
 
     def test_bad_type_rejected(self):
         with self.assertRaises(ValueError): get_assets("audio")
