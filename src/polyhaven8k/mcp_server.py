@@ -127,6 +127,7 @@ def bulk_download_assets(asset_type: str = "all", output_directory: str = "PolyH
                          limit: int = 0) -> dict[str, Any]:
     """Bulk download the catalog. Requires explicit confirmation; this can use substantial storage."""
     if asset_type not in {"all","hdris","textures","models"}: raise ValueError("Invalid asset_type")
+    if limit < 0: raise ValueError("limit must be zero or greater")
     ids=sorted(get_assets(asset_type))
     if limit>0: ids=ids[:limit]
     if not confirm_large_download:
