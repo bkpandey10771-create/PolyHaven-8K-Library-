@@ -38,7 +38,12 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name 'ubuntu.sources' -delete
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
           sudo apt-get install -y ffmpeg libx11-6 libxxf86vm1 libxi6 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libdbus-1-3 libfontconfig1 libfreetype6 libharfbuzz0b libopenal1 libsndfile1 libtbb12 libwayland-client0 libdecor-0-0
-          wget -q --show-progress -O /tmp/blender-5.2.5-linux-x64.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          BLENDER_ARCHIVE=/tmp/blender-5.2.5-linux-x64.tar.xz
+          BLENDER_FILE=blender-5.2.5-linux-x64.tar.xz
+          if ! wget --tries=3 --timeout=30 -q --show-progress -O "$BLENDER_ARCHIVE" "https://download.blender.org/release/Blender5.2/$BLENDER_FILE"; then
+            echo "Primary Blender download failed; retrying from the official Blender mirror."
+            wget --tries=3 --timeout=30 -q --show-progress -O "$BLENDER_ARCHIVE" "https://mirror.blender.org/release/Blender5.2/$BLENDER_FILE"
+          fi
           sudo tar -xf /tmp/blender-5.2.5-linux-x64.tar.xz -C /opt
           echo "/opt/blender-5.2.5-linux-x64" >> "$GITHUB_PATH"
           /opt/blender-5.2.5-linux-x64/blender --version
