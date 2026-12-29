@@ -65,4 +65,23 @@ class ProductionSpecTests(unittest.TestCase):
                 self.assertFalse(result["valid"])
                 self.assertTrue(result["errors"])
 
+    def test_rejects_invalid_material_ranges_and_render_flags(self):
+        cases = [
+            {"objects": [{"material": {"base_color": [0.2, 0.3, 0.4]}}]},
+            {"objects": [{"material": {"base_color": [0.2, 0.3, 0.4, float("nan")]}}]},
+            {"objects": [{"material": {"metallic": 1.5}}]},
+            {"objects": [{"material": {"roughness": -0.1}}]},
+            {"objects": [{"rig": {"generate_rigify": "yes"}}]},
+            {"camera": {"dof": {"enabled": "true"}}},
+            {"lighting": {"add_key_light": 1}},
+            {"render": {"denoise": "yes"}},
+            {"render": {"save_blend": 0}},
+            {"render": {"blend_output": ""}},
+        ]
+        for spec in cases:
+            with self.subTest(spec=spec):
+                result = validate_scene_spec(spec)
+                self.assertFalse(result["valid"])
+                self.assertTrue(result["errors"])
+
 if __name__ == "__main__": unittest.main()
