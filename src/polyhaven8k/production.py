@@ -53,7 +53,7 @@ def validate_scene_spec(spec:dict[str,Any])->dict[str,Any]:
             for j,key in enumerate(animation):
                 if not isinstance(key,dict) or type(key.get("frame")) is not int or key["frame"]<1 or key["frame"]>frames:
                     errors.append(f"objects[{i}].animation[{j}] needs an integer frame within scene.frames.")
-                elif any(p in key and (not isinstance(key[p],list) or len(key[p])!=3 or any(not isinstance(v,(int,float)) for v in key[p])) for p in ("location","rotation","scale")):
+                elif any(p in key and (not isinstance(key[p],list) or len(key[p])!=3 or any(type(v) not in (int,float) or not math.isfinite(v) for v in key[p])) for p in ("location","rotation","scale")):
                     errors.append(f"objects[{i}].animation[{j}] transform values must contain three numbers.")
     camera=spec.get("camera",{})
     if not isinstance(camera,dict): errors.append("camera must be an object.")
