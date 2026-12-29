@@ -1,6 +1,7 @@
 # Poly Haven 8K Library
 
 [![Tests](https://github.com/bkpandey10771-create/PolyHaven-8K-Library-/actions/workflows/tests.yml/badge.svg)](https://github.com/bkpandey10771-create/PolyHaven-8K-Library-/actions/workflows/tests.yml)
+[![Blender render workflow](https://github.com/bkpandey10771-create/PolyHaven-8K-Library-/actions/workflows/render.yml/badge.svg)](https://github.com/bkpandey10771-create/PolyHaven-8K-Library-/actions/workflows/render.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
@@ -101,6 +102,8 @@ GitHub Actions runs the test suite and repository validation checks on pushes an
 ## Contributing
 
 Bug reports, reproducible examples, documentation improvements, and focused pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Security concerns should follow [SECURITY.md](SECURITY.md).
+
+If you can test the CLI, MCP integration, or Blender workflows on a real setup, please join the [community testing issue](https://github.com/bkpandey10771-create/PolyHaven-8K-Library-/issues/4) and share your environment details and reproducible results.
 
 ## Project files
 
