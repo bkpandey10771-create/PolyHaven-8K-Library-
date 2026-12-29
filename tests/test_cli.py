@@ -13,6 +13,13 @@ class BulkDownloadValidationTests(unittest.TestCase):
                 bulk_download(args)
             get_assets.assert_not_called()
 
+    def test_bulk_download_requires_confirmation_before_catalog_fetch(self):
+        args = argparse.Namespace(limit=0, dry_run=False, confirm=False, type="all")
+        with patch("polyhaven8k.cli.get_assets") as get_assets:
+            with self.assertRaisesRegex(ValueError, "explicit confirmation"):
+                bulk_download(args)
+            get_assets.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
