@@ -22,7 +22,7 @@ def get_json(path: str, params: dict[str, str] | None = None, *, keyed: bool = F
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:1000]
         raise APIError(f"Poly Haven API returned HTTP {exc.code}: {detail}", exc.code) from exc
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+    except (urllib.error.URLError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise APIError(f"Poly Haven API request failed: {exc}") from exc
     if isinstance(payload, dict) and "data" in payload and "message" in payload:
         return payload["data"]
