@@ -69,9 +69,9 @@ Do not assume every asset has an 8K variant or every PBR map. Availability varie
 
 ## Claude integration
 
-Start with [CLAUDE.md](CLAUDE.md), [SKILL.md](SKILL.md), and [catalog/README.md](catalog/README.md). These explain how to read the catalogue, verify file variants, and report capability limits honestly.
+Start with [CLAUDE.md](CLAUDE.md), [SKILL.md](SKILL.md), and [catalog/README.md](catalog/README.md). For step-by-step local Claude MCP setup, Claude.ai/mobile limitations, and the optional remote Blender workflow, see [docs/CLAUDE_SETUP.md](docs/CLAUDE_SETUP.md). For verified asset-selection guidance, see [docs/ASSET_WORKFLOW.md](docs/ASSET_WORKFLOW.md).
 
-The MCP server source is `src/polyhaven8k/mcp_server.py`. Installing this repository does not automatically connect it to Claude: an MCP-capable client must be configured to launch the server in an environment where the package and its optional dependency are installed.
+The MCP server source is `src/polyhaven8k/mcp_server.py`. Installing this repository does not automatically connect it to Claude. A local MCP-capable client must be configured to launch the server in an environment where the package and optional dependency are installed. Claude.ai/mobile needs a reachable remote MCP endpoint; attaching a ZIP or GitHub URL alone does not create live tools.
 
 ## Troubleshooting
 
