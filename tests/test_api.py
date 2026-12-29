@@ -23,10 +23,9 @@ class APITests(unittest.TestCase):
         import re
         from polyhaven8k import __version__
         metadata = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8")
-        match = re.search(r'^version\\s*=\\s*"([^"]+)"', metadata, re.MULTILINE)
+        match = re.search(r'^\s*version\s*=\s*"([^"]+)"', metadata, re.MULTILINE)
         self.assertIsNotNone(match)
         self.assertEqual(__version__, match.group(1))
-
     def test_bad_type_rejected(self):
         with self.assertRaises(ValueError): get_assets("audio")
 
