@@ -44,14 +44,14 @@ polyhaven download ASSET_ID
 
 # Preview a bounded bulk download before fetching files
 polyhaven bulk-download --type hdris --limit 3 --dry-run
-# Download only after reviewing the preview
-polyhaven bulk-download --type hdris --limit 3
+# Download only after reviewing the preview; --confirm is required
+polyhaven bulk-download --type hdris --limit 3 --confirm
 ```
 
 Bulk downloads can consume substantial bandwidth and disk space. Start with
-`--dry-run` and a small `--limit`; omit neither safeguard until you have
-reviewed the catalogue size and available storage. The resumable manifest is
-written to the selected output directory.
+`--dry-run` and a small `--limit`. A real CLI bulk download is blocked unless
+you explicitly add `--confirm` after reviewing the preview. The resumable
+manifest is written to the selected output directory.
 
 To install the optional MCP dependency:
 
