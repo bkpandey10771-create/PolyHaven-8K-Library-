@@ -140,6 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
     bulk.add_argument("--output", default="PolyHaven-Downloads"); bulk.add_argument("--all-variants", action="store_true")
     bulk.add_argument("--limit", type=int, default=0, help="Optional maximum number of assets")
     bulk.add_argument("--dry-run", action="store_true", help="List the queue without downloading")
+    bulk.add_argument("--confirm", action="store_true", help="Confirm the bulk download after reviewing a dry run")
     bulk.set_defaults(func=bulk_download)
     catalog = sub.add_parser("catalog"); catalog.add_argument("--type", choices=("all","hdris","textures","models"), default="all"); catalog.add_argument("--output", default="catalog/assets.json"); catalog.set_defaults(func=write_catalog)
     return parser
