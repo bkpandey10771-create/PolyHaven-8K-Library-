@@ -1,6 +1,6 @@
 import unittest
 
-from blender_scripts.edit_video import validate_edit_spec
+from blender_scripts.edit_video import resolve_clip_duration, validate_edit_spec
 
 
 class EditSpecValidationTests(unittest.TestCase):
@@ -20,6 +20,23 @@ class EditSpecValidationTests(unittest.TestCase):
             "crf": 18,
         }
         self.assertEqual(validate_edit_spec(spec), [])
+
+
+    def test_clip_duration_uses_remaining_source_time(self):
+        self.assertEqual(resolve_clip_duration({"start": 2}, "clip.mp4", 8), 6)
+        self.assertEqual(resolve_clip_duration({"start": 1, "duration": 3}, "clip.mp4", 8), 3)
+
+    def test_rejects_trim_outside_source_duration(self):
+        cases = [
+            ({"start": 8}, 8),
+            ({"start": 2, "duration": 7}, 8),
+            ({"start": 0, "duration": 0}, 8),
+            ({"start": 0}, float("inf")),
+        ]
+        for clip, source_duration in cases:
+            with self.subTest(clip=clip, source_duration=source_duration):
+                with self.assertRaises(ValueError):
+                    resolve_clip_duration(clip, "clip.mp4", source_duration)
 
     def test_rejects_malformed_types_and_ranges(self):
         cases = [
