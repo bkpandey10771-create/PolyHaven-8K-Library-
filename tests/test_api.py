@@ -26,6 +26,16 @@ class APITests(unittest.TestCase):
         match = re.search(r'^\s*version\s*=\s*"([^"]+)"', metadata, re.MULTILINE)
         self.assertIsNotNone(match)
         self.assertEqual(__version__, match.group(1))
+    @patch("polyhaven8k.api.urllib.request.urlopen")
+    def test_invalid_utf8_response_raises_api_error(self, mock):
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def read(self): return b"\\xff\\xfe"
+        mock.return_value = Response()
+        with self.assertRaisesRegex(APIError, "request failed"):
+            get_json("/v2/assets")
+
     def test_bad_type_rejected(self):
         with self.assertRaises(ValueError): get_assets("audio")
 
