@@ -41,7 +41,17 @@ polyhaven list --type all
 polyhaven list --type textures --search stone
 polyhaven info ASSET_ID
 polyhaven download ASSET_ID
+
+# Preview a bounded bulk download before fetching files
+polyhaven bulk-download --type hdris --limit 3 --dry-run
+# Download only after reviewing the preview
+polyhaven bulk-download --type hdris --limit 3
 ```
+
+Bulk downloads can consume substantial bandwidth and disk space. Start with
+`--dry-run` and a small `--limit`; omit neither safeguard until you have
+reviewed the catalogue size and available storage. The resumable manifest is
+written to the selected output directory.
 
 To install the optional MCP dependency:
 
