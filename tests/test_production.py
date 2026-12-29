@@ -26,4 +26,25 @@ class ProductionSpecTests(unittest.TestCase):
     def test_non_object(self):
         self.assertFalse(validate_scene_spec([])["valid"])
 
+    def test_malformed_types_return_errors_instead_of_raising(self):
+        cases = [{"scene": {"engine": []}}, {"scene": {"fps": True}},
+                 {"scene": {"frames": True}}, {"scene": {"resolution": [True, 1080]}},
+                 {"objects": [{"primitive": []}]}, {"render": {"device": []}},
+                 {"render": {"samples": True}}]
+        for spec in cases:
+            with self.subTest(spec=spec):
+                result = validate_scene_spec(spec)
+                self.assertFalse(result["valid"])
+                self.assertTrue(result["errors"])
+
+    def test_face_fields_are_validated_independently(self):
+        result = validate_scene_spec({"objects": [{"face": {"visemes": "bad", "rhubarb_json": ""}}]})
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("visemes" in error for error in result["errors"]))
+        self.assertTrue(any("rhubarb_json" in error for error in result["errors"]))
+
+    def test_rejects_non_finite_transform_values(self):
+        result = validate_scene_spec({"objects": [{"location": [float("nan"), 0, 0]}]})
+        self.assertFalse(result["valid"])
+
 if __name__ == "__main__": unittest.main()
