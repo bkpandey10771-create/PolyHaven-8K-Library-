@@ -93,6 +93,8 @@ def download_command(args: argparse.Namespace) -> int:
 def bulk_download(args: argparse.Namespace) -> int:
     if args.limit < 0:
         raise ValueError("--limit must be zero or greater")
+    if not args.dry_run and not args.confirm:
+        raise ValueError("Bulk downloads require explicit confirmation: add --confirm after reviewing a --dry-run.")
     assets = get_assets(args.type)
     ids = sorted(assets)
     if args.limit: ids = ids[:args.limit]
