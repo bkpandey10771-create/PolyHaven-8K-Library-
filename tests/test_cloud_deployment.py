@@ -29,9 +29,11 @@ class CloudDeploymentTests(unittest.TestCase):
 
     def test_installer_uses_private_random_bearer_token(self):
         installer = (ROOT / "cloud/install-tailscale-funnel.sh").read_text(encoding="utf-8")
+        funnel_service = (ROOT / "cloud/systemd/blender-tailscale-funnel.service").read_text(encoding="utf-8")
         self.assertIn("openssl rand -hex 32", installer)
         self.assertIn("chmod 600 .env", installer)
-        self.assertIn("tailscale funnel", installer)
+        self.assertIn("tailscale funnel", funnel_service)
+        self.assertIn("blender-tailscale-funnel.service", installer)
         self.assertIn("BLENDER_MCP_TOKEN", installer)
 
 
