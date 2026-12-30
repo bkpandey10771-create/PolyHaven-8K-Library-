@@ -40,6 +40,20 @@ class BulkDownloadValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Cannot read download manifest"):
                 load_download_manifest(path)
 
+    def test_manifest_rejects_invalid_utf8_clearly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_bytes(b"\\xff\\xfe")
+            with self.assertRaisesRegex(RuntimeError, "Cannot read download manifest"):
+                load_download_manifest(path)
+
+    def test_manifest_rejects_non_object_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text("[]", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "Invalid download manifest"):
+                load_download_manifest(path)
+
     def test_manifest_rejects_wrong_structure(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"
