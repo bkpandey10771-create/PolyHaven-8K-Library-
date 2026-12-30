@@ -4,7 +4,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from .api import get_assets, get_files, get_asset_info, search_assets as api_search, get_taxonomy, get_categories, get_similar
 from .selection import select_files
-from .cli import download_asset as download_asset_cli, human_size, safe_name
+from .cli import download_asset as download_asset_cli, human_size, safe_name, load_download_manifest, save_download_manifest
 from .production import validate_scene_spec
 
 mcp = FastMCP("Poly Haven 8K Library")
@@ -137,14 +137,14 @@ def bulk_download_assets(asset_type: str = "all", output_directory: str = "PolyH
     import json
     root=Path(output_directory).expanduser(); root.mkdir(parents=True,exist_ok=True)
     manifest_path=root/"polyhaven-download-manifest.json"
-    manifest=json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {"completed":{},"failed":{}}
+    manifest=load_download_manifest(manifest_path)
     for asset_id in ids:
         if asset_id in manifest["completed"]: continue
         try:
             count,size=download_asset_cli(asset_id,str(root),all_variants)
             manifest["completed"][asset_id]={"files":count,"listed_bytes":size}; manifest["failed"].pop(asset_id,None)
         except Exception as exc: manifest["failed"][asset_id]=str(exc)
-        manifest_path.write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+        save_download_manifest(manifest_path,manifest)
     return {"assets_queued":len(ids),"completed":len(manifest["completed"]),
             "failed":len(manifest["failed"]),"manifest":str(manifest_path),"destination":str(root.resolve())}
 
