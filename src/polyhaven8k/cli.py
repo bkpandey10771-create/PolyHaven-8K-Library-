@@ -90,6 +90,31 @@ def download_command(args: argparse.Namespace) -> int:
     print(f"Downloaded {count} files.")
     return 0 if count else 2
 
+def load_download_manifest(path: Path) -> dict[str, dict[str, Any]]:
+    """Load and validate a resumable bulk-download manifest."""
+    if not path.exists():
+        return {"completed": {}, "failed": {}}
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Cannot read download manifest {path}: {exc}") from exc
+    if not isinstance(manifest, dict) or any(
+        not isinstance(manifest.get(key), dict) for key in ("completed", "failed")
+    ):
+        raise RuntimeError(
+            f"Invalid download manifest {path}: expected object fields 'completed' and 'failed'. "
+            "Move the damaged manifest aside before retrying."
+        )
+    return manifest
+
+
+def save_download_manifest(path: Path, manifest: dict[str, Any]) -> None:
+    """Atomically persist manifest updates so interruption cannot truncate the file."""
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
 def bulk_download(args: argparse.Namespace) -> int:
     if args.limit < 0:
         raise ValueError("--limit must be zero or greater")
@@ -105,7 +130,7 @@ def bulk_download(args: argparse.Namespace) -> int:
         return 0
     manifest_path = Path(args.output).expanduser() / "polyhaven-download-manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {"completed": {}, "failed": {}}
+    manifest = load_download_manifest(manifest_path)
     for index, asset_id in enumerate(ids, 1):
         if asset_id in manifest["completed"]:
             print(f"[{index}/{len(ids)}] skip completed {asset_id}")
@@ -117,7 +142,7 @@ def bulk_download(args: argparse.Namespace) -> int:
         except Exception as exc:
             manifest["failed"][asset_id] = str(exc)
             print(f"FAILED {asset_id}: {exc}", file=sys.stderr)
-        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        save_download_manifest(manifest_path, manifest)
     print(f"Bulk run finished. Completed: {len(manifest['completed'])}; failed: {len(manifest['failed'])}")
     print(f"Manifest: {manifest_path}")
     return 1 if manifest["failed"] else 0
