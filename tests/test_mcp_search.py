@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from polyhaven8k.mcp_server import _search_assets_impl
@@ -48,6 +50,23 @@ class MCPSearchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "limit must be zero or greater"):
             bulk_download_assets(limit=-1)
         assets.assert_not_called()
+
+    @patch("polyhaven8k.mcp_server.download_asset_cli", return_value=(2, 4096))
+    @patch("polyhaven8k.mcp_server.get_assets", return_value={"asset_a": {"name": "Asset A"}})
+    def test_bulk_download_clears_old_failure_after_success(self, assets, download):
+        from polyhaven8k.mcp_server import bulk_download_assets
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = Path(directory) / "polyhaven-download-manifest.json"
+            manifest_path.write_text(
+                '{"completed": {}, "failed": {"asset_a": "temporary network error"}}',
+                encoding="utf-8",
+            )
+            result = bulk_download_assets(
+                output_directory=directory, confirm_large_download=True
+            )
+            self.assertEqual(result["completed"], 1)
+            self.assertEqual(result["failed"], 0)
+            download.assert_called_once_with("asset_a", directory, False)
 
     def test_invalid_arguments_rejected(self):
         with self.assertRaises(ValueError):
