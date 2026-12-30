@@ -134,7 +134,6 @@ def bulk_download_assets(asset_type: str = "all", output_directory: str = "PolyH
         return {"confirmation_required":True,"asset_count":len(ids),"asset_type":asset_type,
                 "message":"No files downloaded. Confirm a large download before calling again."}
     from pathlib import Path
-    import json
     root=Path(output_directory).expanduser(); root.mkdir(parents=True,exist_ok=True)
     manifest_path=root/"polyhaven-download-manifest.json"
     manifest=load_download_manifest(manifest_path)
@@ -142,7 +141,8 @@ def bulk_download_assets(asset_type: str = "all", output_directory: str = "PolyH
         if asset_id in manifest["completed"]: continue
         try:
             count,size=download_asset_cli(asset_id,str(root),all_variants)
-            manifest["completed"][asset_id]={"files":count,"listed_bytes":size}; manifest["failed"].pop(asset_id,None)
+            manifest["completed"][asset_id]={"files":count,"listed_bytes":size}
+            manifest["failed"].pop(asset_id, None)
         except Exception as exc: manifest["failed"][asset_id]=str(exc)
         save_download_manifest(manifest_path,manifest)
     return {"assets_queued":len(ids),"completed":len(manifest["completed"]),
