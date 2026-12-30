@@ -1,8 +1,10 @@
 import argparse
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from polyhaven8k.cli import bulk_download, build_parser
+from polyhaven8k.cli import bulk_download, build_parser, load_download_manifest, save_download_manifest
 
 
 class BulkDownloadValidationTests(unittest.TestCase):
@@ -25,6 +27,33 @@ class BulkDownloadValidationTests(unittest.TestCase):
         self.assertFalse(args.confirm)
         confirmed = build_parser().parse_args(["bulk-download", "--confirm"])
         self.assertTrue(confirmed.confirm)
+
+    def test_manifest_missing_returns_empty_structure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = load_download_manifest(Path(directory) / "manifest.json")
+        self.assertEqual(manifest, {"completed": {}, "failed": {}})
+
+    def test_manifest_rejects_invalid_json_clearly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text("{broken", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "Cannot read download manifest"):
+                load_download_manifest(path)
+
+    def test_manifest_rejects_wrong_structure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text('{"completed": []}', encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "Invalid download manifest"):
+                load_download_manifest(path)
+
+    def test_manifest_save_is_readable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            expected = {"completed": {"asset": {"files": 1}}, "failed": {}}
+            save_download_manifest(path, expected)
+            self.assertEqual(load_download_manifest(path), expected)
+            self.assertFalse(path.with_name(path.name + ".tmp").exists())
 
 
 if __name__ == "__main__":
