@@ -74,6 +74,32 @@ jobs:
           python blender_scripts/edit_video.py --spec production/edit-smoke.json
           ffprobe -v error -show_entries stream=codec_type -of csv=p=0 renders/final_edited.mp4 | grep -q video
           ffprobe -v error -show_entries stream=codec_type -of csv=p=0 renders/final_edited.mp4 | grep -q audio
+          python - <<'PY'
+          import json
+          import subprocess
+
+          def probe(path):
+              raw = subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_entries",
+                  "format=duration:stream=codec_type,duration",
+                  "-of", "json", path,
+              ], text=True)
+              return json.loads(raw)
+
+          source = probe("renders/smoke_test.mp4")
+          final = probe("renders/final_edited.mp4")
+          source_duration = float(source["format"]["duration"])
+          final_duration = float(final["format"]["duration"])
+          assert final_duration >= source_duration - 0.15, (
+              f"Final video was truncated: source={source_duration}, final={final_duration}"
+          )
+          assert final_duration <= source_duration + 0.5, (
+              f"Final video is unexpectedly long: source={source_duration}, final={final_duration}"
+          )
+          audio_streams = [s for s in final["streams"] if s["codec_type"] == "audio"]
+          assert audio_streams, "Final MP4 has no audio stream"
+          print(f"Verified final duration {final_duration:.3f}s for source {source_duration:.3f}s")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: blender-cpu-render
